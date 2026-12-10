@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from app.db import connect, get_db
 from app.fees import calculate_fee, calculate_total
-from app.schemas import TransferCreate, TransferOut
+from app.schemas import TransferCreate, TransferOut, TransferStatus
 
 app = FastAPI(title="Wiremit Transfers API", version="1.0.0")
 
@@ -56,6 +56,11 @@ async def database_down(request: Request, exc: psycopg.OperationalError):
 
 def fetch_transfer(db: psycopg.Connection, transfer_id: int) -> dict | None:
     return db.execute(TRANSFER_SELECT + " WHERE t.id = %s", (transfer_id,)).fetchone()
+
+
+def require_customer(db: psycopg.Connection, customer_id: int) -> None:
+    if db.execute("SELECT 1 FROM customers WHERE id = %s", (customer_id,)).fetchone() is None:
+        raise HTTPException(status_code=404, detail=f"Customer {customer_id} not found")
 
 
 # ---------------------------------------------------------------------------
@@ -134,3 +139,20 @@ def cancel_transfer(transfer_id: int, db: Db):
             detail=f"Transfer {transfer_id} is {transfer['status']}; only PENDING transfers can be cancelled",
         )
     return fetch_transfer(db, transfer_id)
+
+
+@app.get("/customers/{customer_id}/transfers", response_model=list[TransferOut])
+def list_customer_transfers(customer_id: int, db: Db, status: str | None = None):
+    """A customer's transfers, newest first. ?status=PENDING filters (any letter case)."""
+    require_customer(db, customer_id)
+
+    sql = TRANSFER_SELECT + " WHERE t.customer_id = %s"
+    params: list = [customer_id]
+    if status is not None:
+        allowed = [s.value for s in TransferStatus]
+        if status.upper() not in allowed:
+            raise HTTPException(status_code=400, detail=f"status must be one of {', '.join(allowed)}")
+        sql += " AND t.status = %s"
+        params.append(status.upper())
+    sql += " ORDER BY t.created_at DESC, t.id DESC"
+    return db.execute(sql, params).fetchall()
