@@ -59,11 +59,15 @@ class Transfer {
 }
 
 class FeeQuote {
-  const FeeQuote({required this.fee, required this.total});
+  const FeeQuote({required this.amount, required this.fee, required this.total});
 
+  final String amount;
   final String fee;
   final String total;
 
-  factory FeeQuote.fromJson(Map<String, dynamic> json) =>
-      FeeQuote(fee: json['fee'] as String, total: json['total'] as String);
+  factory FeeQuote.fromJson(Map<String, dynamic> json) => FeeQuote(
+        amount: json['amount'] as String,
+        fee: json['fee'] as String,
+        total: json['total'] as String,
+      );
 }

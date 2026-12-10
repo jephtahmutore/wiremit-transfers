@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../widgets.dart';
 
-/// Send money: choose one of the customer's saved recipients, type an amount,
-/// see the fee and total from the server, then send.
+/// Send money: pick a saved recipient, type or tap an amount, see the fee
+/// and total from the server, send, and get a confirmation.
 class NewTransferScreen extends StatefulWidget {
   const NewTransferScreen({super.key, required this.api, required this.customer});
 
@@ -19,6 +20,8 @@ class NewTransferScreen extends StatefulWidget {
 }
 
 class _NewTransferScreenState extends State<NewTransferScreen> {
+  static const quickAmounts = ['50', '100', '250', '500'];
+
   final _amount = TextEditingController();
   List<Recipient> _recipients = [];
   Recipient? _recipient;
@@ -27,6 +30,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
   String? _error;
   bool _loadingRecipients = true;
   bool _sending = false;
+  Transfer? _created;
   Timer? _debounce;
 
   @override
@@ -67,10 +71,17 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     setState(() {
       _quote = null;
       _amountError = null;
+      _error = null;
     });
     final amount = value.trim();
     if (amount.isEmpty) return;
     _debounce = Timer(const Duration(milliseconds: 400), () => _fetchQuote(amount));
+  }
+
+  void _pickAmount(String amount) {
+    _amount.text = amount;
+    _amount.selection = TextSelection.collapsed(offset: amount.length);
+    _onAmountChanged(amount);
   }
 
   Future<void> _fetchQuote(String amount) async {
@@ -99,7 +110,10 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
         amount: _amount.text.trim(),
       );
       if (!mounted) return;
-      Navigator.of(context).pop(transfer);
+      setState(() {
+        _created = transfer;
+        _sending = false;
+      });
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -109,102 +123,302 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     }
   }
 
+  void _close() => Navigator.of(context).pop(_created);
+
   @override
   Widget build(BuildContext context) {
-    final canSend = _recipient != null && _quote != null && !_sending;
-    final quote = _quote;
-
+    final created = _created;
     return Scaffold(
-      appBar: wiremitAppBar('Send money'),
-      body: _loadingRecipients
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text('From ${widget.customer.fullName}', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 16),
-                const Text('Recipient'),
-                DropdownButton<Recipient>(
-                  isExpanded: true,
-                  value: _recipient,
-                  hint: const Text('No saved recipients'),
-                  items: [
-                    for (final recipient in _recipients)
-                      DropdownMenuItem(
-                        value: recipient,
-                        child: Text('${recipient.fullName}  (${recipient.phone})'),
-                      ),
-                  ],
-                  onChanged: (recipient) => setState(() => _recipient = recipient),
+      body: SafeArea(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          child: created != null
+              ? _Success(key: const ValueKey('done'), transfer: created, onDone: _close)
+              : _form(),
+        ),
+      ),
+    );
+  }
+
+  Widget _form() {
+    final quote = _quote;
+    return ListView(
+      key: const ValueKey('form'),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      children: [
+        Row(
+          children: [
+            Pressable(
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(side: BorderSide(color: WiremitColors.line)),
+                child: IconButton(
+                  tooltip: 'Back',
+                  icon: const Icon(Icons.arrow_back, color: WiremitColors.ink),
+                  onPressed: _close,
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _amount,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    labelText: 'Amount',
-                    prefixText: 'USD ',
-                    helperText: 'Between 10.00 and 1,000.00',
-                    errorText: _amountError,
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: WiremitColors.line),
-                    ),
-                  ),
-                  onChanged: _onAmountChanged,
-                ),
-                const SizedBox(height: 16),
-                if (quote != null) FeeSummary(quote: quote),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  style: wiremitButton,
-                  onPressed: canSend ? _send : null,
-                  icon: const Icon(Icons.send),
-                  label: Text(_sending ? 'Sending...' : 'Send'),
-                ),
-              ],
+              ),
             ),
+            const SizedBox(width: 12),
+            const Text('SEND MONEY', style: eyebrowStyle),
+          ],
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'Who are you sending to?',
+          style: TextStyle(color: WiremitColors.ink, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
+        ),
+        const SizedBox(height: 6),
+        Text('From ${widget.customer.fullName}', style: const TextStyle(color: WiremitColors.muted)),
+        const SizedBox(height: 16),
+        if (_loadingRecipients)
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Center(child: CircularProgressIndicator(color: WiremitColors.green)),
+          )
+        else
+          _recipientPicker(),
+        const SizedBox(height: 18),
+        FadeSlideIn(index: 1, child: _amountCard()),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final amount in quickAmounts)
+              Pressable(
+                child: ActionChip(
+                  label: Text('USD $amount'),
+                  onPressed: () => _pickAmount(amount),
+                  backgroundColor: Colors.white,
+                  shape: const StadiumBorder(),
+                  side: const BorderSide(color: WiremitColors.line),
+                  labelStyle: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          child: quote == null ? const SizedBox(width: double.infinity) : FeeBreakdown(quote: quote),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(_error!, style: const TextStyle(color: WiremitColors.failed)),
+          ),
+        const SizedBox(height: 22),
+        SizedBox(
+          width: double.infinity,
+          child: PillButton(
+            label: quote == null ? 'Send' : 'Send USD ${money(quote.total)}',
+            busy: _sending,
+            onPressed: _recipient != null && quote != null ? _send : null,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _recipientPicker() {
+    if (_recipients.isEmpty) {
+      return const Text('No saved recipients', style: TextStyle(color: WiremitColors.muted));
+    }
+    return SizedBox(
+      height: 118,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _recipients.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final recipient = _recipients[index];
+          final selected = recipient.id == _recipient?.id;
+          return FadeSlideIn(
+            index: index,
+            child: Pressable(
+              child: GestureDetector(
+                onTap: () => setState(() => _recipient = recipient),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: 120,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: selected ? WiremitColors.green : WiremitColors.line,
+                      width: selected ? 2 : 1,
+                    ),
+                    boxShadow: selected ? wiremitShadow : const [],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Initials(name: recipient.fullName, size: 46, selected: selected),
+                      const SizedBox(height: 8),
+                      Text(
+                        recipient.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                      Text(
+                        recipient.phone,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: WiremitColors.muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _amountCard() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _amountError == null ? WiremitColors.line : WiremitColors.failed),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('AMOUNT', style: eyebrowStyle),
+          TextField(
+            controller: _amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: const TextStyle(color: WiremitColors.ink, fontSize: 38, fontWeight: FontWeight.w700),
+            cursorColor: WiremitColors.green,
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              prefixText: 'USD ',
+              prefixStyle: const TextStyle(color: WiremitColors.muted, fontSize: 22, fontWeight: FontWeight.w600),
+              hintText: '0.00',
+              hintStyle: const TextStyle(color: Color(0x33022731)),
+              helperText: 'Between 10.00 and 1,000.00',
+              helperStyle: const TextStyle(color: WiremitColors.muted),
+              errorText: _amountError,
+              errorStyle: const TextStyle(color: WiremitColors.failed),
+            ),
+            onChanged: _onAmountChanged,
+          ),
+        ],
+      ),
     );
   }
 }
 
-class FeeSummary extends StatelessWidget {
-  const FeeSummary({super.key, required this.quote});
+/// The dark breakdown card: amount, fee and what the customer pays.
+class FeeBreakdown extends StatelessWidget {
+  const FeeBreakdown({super.key, required this.quote});
 
   final FeeQuote quote;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: wiremitCardShape,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return FadeSlideIn(
+      key: ValueKey(quote.total),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: WiremitColors.ink,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: wiremitShadow,
+        ),
         child: Column(
           children: [
+            _row('Amount', 'USD ${money(quote.amount)}'),
+            const SizedBox(height: 10),
             _row('Fee (3%, minimum USD 2.00)', 'USD ${quote.fee}'),
-            const SizedBox(height: 8),
-            _row('You pay', 'USD ${quote.total}', bold: true),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(height: 1, color: Color(0x26FFFFFF)),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('You pay', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
+                Text(
+                  'USD ${money(quote.total)}',
+                  style: const TextStyle(color: WiremitColors.green, fontWeight: FontWeight.w800, fontSize: 22),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _row(String label, String value, {bool bold = false}) {
-    final style = TextStyle(color: WiremitColors.ink, fontWeight: bold ? FontWeight.bold : FontWeight.normal);
+  Widget _row(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label, style: style), Text(value, style: style)],
+      children: [
+        Flexible(child: Text(label, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13))),
+        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+      ],
+    );
+  }
+}
+
+/// Shown after a successful send: a green tick that pops in, and the details.
+class _Success extends StatelessWidget {
+  const _Success({super.key, required this.transfer, required this.onDone});
+
+  final Transfer transfer;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 650),
+            curve: Curves.elasticOut,
+            builder: (context, t, child) => Transform.scale(scale: t, child: child),
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: const BoxDecoration(color: WiremitColors.green, shape: BoxShape.circle),
+              child: const Icon(Icons.check_rounded, color: WiremitColors.ink, size: 56),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text('TRANSFER CREATED', style: eyebrowStyle),
+          const SizedBox(height: 8),
+          const Text(
+            'Money on its way',
+            style: TextStyle(color: WiremitColors.ink, fontSize: 26, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Transfer ${transfer.id}: USD ${money(transfer.total)} to ${transfer.recipientName}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: WiremitColors.muted),
+          ),
+          const SizedBox(height: 12),
+          StatusPill(status: transfer.status),
+          const SizedBox(height: 28),
+          SizedBox(width: double.infinity, child: PillButton(label: 'Back to transfers', onPressed: onDone)),
+        ],
+      ),
     );
   }
 }

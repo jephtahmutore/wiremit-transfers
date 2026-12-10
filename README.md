@@ -146,13 +146,15 @@ Example 400 response:
 * **Transfers screen:** pick a customer, see their transfers newest first with amount, fee, total and a coloured status badge.
   Filter by status with chips. Pull down to refresh. Tap a PENDING transfer to cancel it; if the server says 409
   (for example it was paid in the meantime), the message is shown.
-* **Send money screen:** choose one of the customer's saved recipients, type an amount, and see the fee and total
-  as you type (fetched from `GET /fees`, so the fee rule exists in one place only). The Send button only turns on
+* **Send money screen:** pick one of the customer's saved recipients from a row of cards, type an amount or tap a
+  quick amount, and see the fee and total as you type (fetched from `GET /fees`, so the fee rule exists in one place only). The Send button only turns on
   once the server has accepted the amount, and any 400 message from the server is shown on the screen.
 
-**Look:** the app uses Wiremit's own colours from wiremit.com: green `#17CF17` for buttons and highlights, ink `#022731`
-for text and the header bar, and a cream `#FAF8F5` background, with square buttons and rounded white cards like the website.
-They live in one file, [`mobile/lib/theme.dart`](mobile/lib/theme.dart).
+**Look:** the app follows wiremit.com's design: Wiremit green `#17CF17`, ink `#022731` and cream `#FAF8F5`, pill-shaped
+buttons that shrink when pressed (their arrow slides forward), rounded white cards, small spaced-out uppercase labels,
+and a dark summary panel with a soft green glow. Lists slide in one card after another, amounts count up, and a
+sent transfer ends on a confirmation screen with a tick that pops in. The colours live in
+[`mobile/lib/theme.dart`](mobile/lib/theme.dart) and the moving parts in [`mobile/lib/widgets.dart`](mobile/lib/widgets.dart).
 
 Run it (with the API running):
 

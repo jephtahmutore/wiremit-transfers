@@ -50,6 +50,10 @@ MockClient _fakeServer() => MockClient((request) async {
     });
 
 Future<void> _startApp(WidgetTester tester) async {
+  // A tall phone-shaped screen (600 x 1200), so every section is on screen.
+  tester.view.physicalSize = const Size(1200, 2400);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(WiremitApp(api: WiremitApi(client: _fakeServer(), baseUrl: 'http://test')));
   await tester.pumpAndSettle();
 }
@@ -98,5 +102,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('amount must be between USD 10.00 and USD 1,000.00'), findsOneWidget);
+  });
+
+  testWidgets('quick amount buttons fill in the amount and fetch the fee', (tester) async {
+    await _startApp(tester);
+    await tester.tap(find.text('Send money'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('USD 250'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('USD 257.50'), findsOneWidget);
+    expect(find.text('Send USD 257.50'), findsOneWidget);
   });
 }

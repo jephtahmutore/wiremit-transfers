@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// Wiremit's brand colours, as used on wiremit.com.
+/// Wiremit's brand, as used on wiremit.com.
 class WiremitColors {
-  static const green = Color(0xFF17CF17); // buttons, highlights, PAID
-  static const ink = Color(0xFF022731); // text and the header bar
-  static const cream = Color(0xFFFAF8F5); // page background
-  static const line = Color(0xFFD7DBDA); // borders
+  static const green = Color(0xFF17CF17); // primary buttons, highlights
+  static const ink = Color(0xFF022731); // text, dark panels
+  static const cream = Color(0xFFFAF8F5); // page background ("canvas")
+  static const line = Color(0x24022731); // ink at 14%: card and button borders
+  static const muted = Color(0xFF5A6E73); // secondary text
+  static const greenTint = Color(0x1F17CF17); // green at 12%: selected and PAID backgrounds
   static const pending = Color(0xFFB7791F);
   static const failed = Color(0xFFC53030);
   static const cancelled = Color(0xFF6B7C80);
 }
 
-/// Wiremit's buttons: green with ink text and square corners.
-final ButtonStyle wiremitButton = FilledButton.styleFrom(
-  backgroundColor: WiremitColors.green,
-  foregroundColor: WiremitColors.ink,
-  shape: const RoundedRectangleBorder(),
-  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-  textStyle: const TextStyle(fontWeight: FontWeight.w600),
-);
+/// Soft ink shadow under raised cards, like the site's panels.
+const List<BoxShadow> wiremitShadow = [
+  BoxShadow(color: Color(0x1A022731), blurRadius: 30, offset: Offset(0, 12)),
+];
 
-/// Wiremit's cards and inputs: white with a light border and 16px corners.
-final RoundedRectangleBorder wiremitCardShape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.circular(16),
-  side: const BorderSide(color: WiremitColors.line),
+/// Small spaced-out uppercase label above headings ("eyebrow" text).
+const TextStyle eyebrowStyle = TextStyle(
+  fontSize: 11,
+  fontWeight: FontWeight.w600,
+  letterSpacing: 2,
+  color: WiremitColors.muted,
 );
 
 ThemeData wiremitTheme() => ThemeData(
@@ -35,11 +35,4 @@ ThemeData wiremitTheme() => ThemeData(
         onSecondary: Colors.white,
       ),
       scaffoldBackgroundColor: WiremitColors.cream,
-    );
-
-/// The dark header bar used on both screens.
-AppBar wiremitAppBar(String title) => AppBar(
-      backgroundColor: WiremitColors.ink,
-      foregroundColor: Colors.white,
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
     );
