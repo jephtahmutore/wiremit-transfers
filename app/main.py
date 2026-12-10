@@ -108,3 +108,29 @@ def get_transfer(transfer_id: int, db: Db):
     if transfer is None:
         raise HTTPException(status_code=404, detail=f"Transfer {transfer_id} not found")
     return transfer
+
+
+@app.patch("/transfers/{transfer_id}/cancel", response_model=TransferOut)
+def cancel_transfer(transfer_id: int, db: Db):
+    """Cancel a PENDING transfer.
+
+    The status check and the update happen in one statement, so if two cancel
+    requests (or a cancel and a payment) arrive at the same moment, only one wins.
+    """
+    updated = db.execute(
+        """
+        UPDATE transfers SET status = 'CANCELLED', updated_at = now()
+        WHERE id = %s AND status = 'PENDING'
+        RETURNING id
+        """,
+        (transfer_id,),
+    ).fetchone()
+    if updated is None:
+        transfer = fetch_transfer(db, transfer_id)
+        if transfer is None:
+            raise HTTPException(status_code=404, detail=f"Transfer {transfer_id} not found")
+        raise HTTPException(
+            status_code=409,
+            detail=f"Transfer {transfer_id} is {transfer['status']}; only PENDING transfers can be cancelled",
+        )
+    return fetch_transfer(db, transfer_id)
