@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../models.dart';
+import 'new_transfer_screen.dart';
 
 /// null means "All".
 const statusFilters = <String?>[null, 'PENDING', 'PAID', 'FAILED', 'CANCELLED'];
 
 /// Home screen: pick a customer, see their transfers newest first, filter by
-/// status, or cancel a PENDING one.
+/// status, cancel a PENDING one, or start a new transfer.
 class TransfersScreen extends StatefulWidget {
   const TransfersScreen({super.key, required this.api});
 
@@ -106,6 +107,17 @@ class _TransfersScreenState extends State<TransfersScreen> {
     await _loadTransfers(showSpinner: false);
   }
 
+  Future<void> _openNewTransfer() async {
+    final customer = _customer;
+    if (customer == null) return;
+    final created = await Navigator.of(context).push<Transfer>(
+      MaterialPageRoute(builder: (_) => NewTransferScreen(api: widget.api, customer: customer)),
+    );
+    if (created == null) return;
+    _showMessage('Transfer ${created.id} created: USD ${created.total}, ${created.status}');
+    await _loadTransfers(showSpinner: false);
+  }
+
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -125,6 +137,11 @@ class _TransfersScreenState extends State<TransfersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Wiremit Transfers')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _customer == null ? null : _openNewTransfer,
+        icon: const Icon(Icons.send),
+        label: const Text('Send money'),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -201,6 +218,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
     return RefreshIndicator(
       onRefresh: () => _loadTransfers(showSpinner: false),
       child: ListView.separated(
+        padding: const EdgeInsets.only(bottom: 88),
         itemCount: _transfers.length,
         separatorBuilder: (context, index) => const Divider(height: 1),
         itemBuilder: (context, index) => TransferTile(transfer: _transfers[index], onCancel: _cancel),

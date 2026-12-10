@@ -30,6 +30,18 @@ MockClient _fakeServer() => MockClient((request) async {
           return _json([
             {'id': 1, 'fullName': 'Tendai Moyo', 'email': 'tendai.moyo@example.com'},
           ]);
+        case '/customers/1/recipients':
+          return _json([
+            {'id': 1, 'customerId': 1, 'fullName': 'Nyasha Moyo', 'phone': '+263780000001', 'country': 'ZW'},
+          ]);
+        case '/fees':
+          final quotes = {
+            '250': {'amount': '250.00', 'fee': '7.50', 'total': '257.50'},
+          };
+          final quote = quotes[request.url.queryParameters['amount']];
+          return quote != null
+              ? _json(quote)
+              : _json({'detail': 'amount must be between USD 10.00 and USD 1,000.00'}, 400);
         case '/customers/1/transfers':
           final status = request.url.queryParameters['status'];
           return _json(_transfers.where((t) => status == null || t['status'] == status).toList());
@@ -60,5 +72,31 @@ void main() {
 
     expect(find.text('Nyasha Moyo'), findsOneWidget);
     expect(find.text('Tatenda Moyo'), findsNothing);
+  });
+
+  testWidgets('send money shows the fee from the server as you type', (tester) async {
+    await _startApp(tester);
+    await tester.tap(find.text('Send money'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('From Tendai Moyo'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '250');
+    await tester.pump(const Duration(milliseconds: 500)); // wait out the typing delay
+    await tester.pumpAndSettle();
+
+    expect(find.text('USD 7.50'), findsOneWidget);
+    expect(find.text('USD 257.50'), findsOneWidget);
+  });
+
+  testWidgets("send money shows the server's message for a bad amount", (tester) async {
+    await _startApp(tester);
+    await tester.tap(find.text('Send money'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('amount must be between USD 10.00 and USD 1,000.00'), findsOneWidget);
   });
 }
