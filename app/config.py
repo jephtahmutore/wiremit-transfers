@@ -13,3 +13,9 @@ def database_settings() -> dict:
         "password": os.getenv("DB_PASSWORD", ""),
         "connect_timeout": int(os.getenv("DB_CONNECT_TIMEOUT", "3")),
     }
+
+
+def cors_origins() -> list[str]:
+    """Web origins allowed to call the API from a browser (the Flutter web app)."""
+    raw = os.getenv("CORS_ORIGINS", "*")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]

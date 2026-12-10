@@ -69,3 +69,23 @@ class TransferOut(CamelModel):
     status: TransferStatus
     created_at: datetime
     updated_at: datetime
+
+
+class CustomerOut(CamelModel):
+    id: int
+    full_name: str
+    email: str
+
+
+class RecipientOut(CamelModel):
+    id: int
+    customer_id: int
+    full_name: str
+    phone: str
+    country: str
+
+
+class FeeQuote(CamelModel):
+    amount: Decimal
+    fee: Decimal
+    total: Decimal

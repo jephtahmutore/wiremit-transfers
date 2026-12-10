@@ -7,15 +7,33 @@ Interactive docs: http://localhost:8000/docs
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.config import cors_origins
 from app.db import connect, get_db
-from app.fees import calculate_fee, calculate_total
-from app.schemas import TransferCreate, TransferOut, TransferStatus
+from app.fees import CENTS, calculate_fee, calculate_total
+from app.schemas import (
+    AmountIn,
+    CustomerOut,
+    FeeQuote,
+    RecipientOut,
+    TransferCreate,
+    TransferOut,
+    TransferStatus,
+)
 
 app = FastAPI(title="Wiremit Transfers API", version="1.0.0")
+
+# Lets the Flutter web app, served from another origin, call the API from a browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins(),
+    allow_methods=["GET", "POST", "PATCH"],
+    allow_headers=["Content-Type"],
+)
 
 Db = Annotated[psycopg.Connection, Depends(get_db)]
 
@@ -156,3 +174,29 @@ def list_customer_transfers(customer_id: int, db: Db, status: str | None = None)
         params.append(status.upper())
     sql += " ORDER BY t.created_at DESC, t.id DESC"
     return db.execute(sql, params).fetchall()
+
+
+# ---------------------------------------------------------------------------
+# Extra endpoints for the Flutter app
+# ---------------------------------------------------------------------------
+
+@app.get("/customers", response_model=list[CustomerOut])
+def list_customers(db: Db):
+    return db.execute("SELECT id, full_name, email FROM customers ORDER BY id").fetchall()
+
+
+@app.get("/customers/{customer_id}/recipients", response_model=list[RecipientOut])
+def list_customer_recipients(customer_id: int, db: Db):
+    require_customer(db, customer_id)
+    return db.execute(
+        "SELECT id, customer_id, full_name, phone, country FROM recipients"
+        " WHERE customer_id = %s ORDER BY full_name",
+        (customer_id,),
+    ).fetchall()
+
+
+@app.get("/fees", response_model=FeeQuote)
+def quote_fee(query: Annotated[AmountIn, Query()]):
+    """Fee and total for an amount, so the app shows the same numbers the server will charge."""
+    amount = query.amount.quantize(CENTS)
+    return {"amount": amount, "fee": calculate_fee(amount), "total": calculate_total(amount)}
