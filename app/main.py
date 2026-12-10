@@ -100,3 +100,11 @@ def create_transfer(body: TransferCreate, db: Db):
          calculate_fee(body.amount), calculate_total(body.amount)),
     ).fetchone()
     return fetch_transfer(db, row["id"])
+
+
+@app.get("/transfers/{transfer_id}", response_model=TransferOut)
+def get_transfer(transfer_id: int, db: Db):
+    transfer = fetch_transfer(db, transfer_id)
+    if transfer is None:
+        raise HTTPException(status_code=404, detail=f"Transfer {transfer_id} not found")
+    return transfer
