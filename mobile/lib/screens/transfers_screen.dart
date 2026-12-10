@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../models.dart';
+import '../theme.dart';
 import 'new_transfer_screen.dart';
 
 /// null means "All".
@@ -136,9 +137,12 @@ class _TransfersScreenState extends State<TransfersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Wiremit Transfers')),
+      appBar: wiremitAppBar('Wiremit Transfers'),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _customer == null ? null : _openNewTransfer,
+        backgroundColor: WiremitColors.green,
+        foregroundColor: WiremitColors.ink,
+        shape: const RoundedRectangleBorder(),
         icon: const Icon(Icons.send),
         label: const Text('Send money'),
       ),
@@ -177,6 +181,10 @@ class _TransfersScreenState extends State<TransfersScreen> {
                     child: ChoiceChip(
                       label: Text(status ?? 'All'),
                       selected: _status == status,
+                      showCheckmark: false,
+                      selectedColor: WiremitColors.green,
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: WiremitColors.line),
                       onSelected: (_) => _selectStatus(status),
                     ),
                   ),
@@ -237,14 +245,18 @@ class TransferTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final hint = transfer.isPending ? '  ·  tap to cancel' : '';
     return ListTile(
-      title: Text(transfer.recipientName),
+      tileColor: Colors.white,
+      title: Text(
+        transfer.recipientName,
+        style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600),
+      ),
       subtitle: Text('USD ${transfer.amount} + ${transfer.fee} fee\n${formatDate(transfer.createdAt)}$hint'),
       isThreeLine: true,
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text('USD ${transfer.total}', style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text('USD ${transfer.total}', style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           StatusBadge(status: transfer.status),
         ],
@@ -260,10 +272,10 @@ class StatusBadge extends StatelessWidget {
   final String status;
 
   static const _colors = <String, Color>{
-    'PENDING': Colors.orange,
-    'PAID': Colors.green,
-    'FAILED': Colors.red,
-    'CANCELLED': Colors.grey,
+    'PENDING': WiremitColors.pending,
+    'PAID': WiremitColors.green,
+    'FAILED': WiremitColors.failed,
+    'CANCELLED': WiremitColors.cancelled,
   };
 
   @override

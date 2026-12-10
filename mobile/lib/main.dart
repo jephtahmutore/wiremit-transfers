@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'theme.dart';
 import 'screens/transfers_screen.dart';
 
 void main() => runApp(WiremitApp(api: WiremitApi()));
@@ -16,7 +17,7 @@ class WiremitApp extends StatelessWidget {
     return MaterialApp(
       title: 'Wiremit Transfers',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0B5FFF))),
+      theme: wiremitTheme(),
       home: TransfersScreen(api: api),
     );
   }

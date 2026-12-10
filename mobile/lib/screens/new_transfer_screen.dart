@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../models.dart';
+import '../theme.dart';
 
 /// Send money: choose one of the customer's saved recipients, type an amount,
 /// see the fee and total from the server, then send.
@@ -114,7 +115,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     final quote = _quote;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Send money')),
+      appBar: wiremitAppBar('Send money'),
       body: _loadingRecipients
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -145,7 +146,13 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
                     prefixText: 'USD ',
                     helperText: 'Between 10.00 and 1,000.00',
                     errorText: _amountError,
-                    border: const OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: WiremitColors.line),
+                    ),
                   ),
                   onChanged: _onAmountChanged,
                 ),
@@ -158,6 +165,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
                   ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
+                  style: wiremitButton,
                   onPressed: canSend ? _send : null,
                   icon: const Icon(Icons.send),
                   label: Text(_sending ? 'Sending...' : 'Send'),
@@ -176,6 +184,9 @@ class FeeSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: wiremitCardShape,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -190,7 +201,7 @@ class FeeSummary extends StatelessWidget {
   }
 
   Widget _row(String label, String value, {bool bold = false}) {
-    final style = TextStyle(fontWeight: bold ? FontWeight.bold : FontWeight.normal);
+    final style = TextStyle(color: WiremitColors.ink, fontWeight: bold ? FontWeight.bold : FontWeight.normal);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [Text(label, style: style), Text(value, style: style)],

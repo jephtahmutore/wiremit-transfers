@@ -22,6 +22,7 @@ and the test that proves it.
 | UX-1 | The Flutter app can talk to the API |
 | UX-2 | The app lists transfers, filters by status and cancels PENDING ones |
 | UX-3 | The app sends money and shows the fee as you type |
+| UX-4 | The app uses Wiremit's colours and look (green, ink and cream, square buttons, rounded cards) |
 | DOC-1 | README: setup, tests, decisions and next steps |
 
 ## Release process

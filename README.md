@@ -150,6 +150,10 @@ Example 400 response:
   as you type (fetched from `GET /fees`, so the fee rule exists in one place only). The Send button only turns on
   once the server has accepted the amount, and any 400 message from the server is shown on the screen.
 
+**Look:** the app uses Wiremit's own colours from wiremit.com: green `#17CF17` for buttons and highlights, ink `#022731`
+for text and the header bar, and a cream `#FAF8F5` background, with square buttons and rounded white cards like the website.
+They live in one file, [`mobile/lib/theme.dart`](mobile/lib/theme.dart).
+
 Run it (with the API running):
 
 ```bash
