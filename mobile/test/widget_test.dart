@@ -29,7 +29,10 @@ MockClient _fakeServer() => MockClient((request) async {
         case '/customers':
           return _json([
             {'id': 1, 'fullName': 'Tendai Moyo', 'email': 'tendai.moyo@example.com'},
+            {'id': 2, 'fullName': 'Rutendo Chikwanha', 'email': 'rutendo.chikwanha@example.com'},
           ]);
+        case '/customers/2/transfers':
+          return _json([]);
         case '/customers/1/recipients':
           return _json([
             {'id': 1, 'customerId': 1, 'fullName': 'Nyasha Moyo', 'phone': '+263780000001', 'country': 'ZW'},
@@ -65,13 +68,13 @@ void main() {
     expect(find.text('Tendai Moyo'), findsWidgets);
     expect(find.text('Nyasha Moyo'), findsOneWidget);
     expect(find.text('Tatenda Moyo'), findsOneWidget);
-    expect(find.text('USD 103.00'), findsOneWidget);
+    expect(find.text('USD 103.00'), findsWidgets); // the card and the Paid row of the breakdown
   });
 
   testWidgets('the status filter shows only matching transfers', (tester) async {
     await _startApp(tester);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'PAID'));
+    await tester.tap(find.byKey(const ValueKey('filter-PAID')));
     await tester.pumpAndSettle();
 
     expect(find.text('Nyasha Moyo'), findsOneWidget);
@@ -115,5 +118,15 @@ void main() {
 
     expect(find.text('USD 257.50'), findsOneWidget);
     expect(find.text('Send USD 257.50'), findsOneWidget);
+  });
+
+  testWidgets('tapping the card switches to the next customer', (tester) async {
+    await _startApp(tester);
+    expect(find.text('Rutendo Chikwanha'), findsNothing);
+
+    await tester.tap(find.text('Tendai Moyo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rutendo Chikwanha'), findsOneWidget);
   });
 }

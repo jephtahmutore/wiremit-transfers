@@ -143,9 +143,11 @@ Example 400 response:
 
 `mobile/` is a small Flutter app that uses the API:
 
-* **Transfers screen:** pick a customer, see their transfers newest first with amount, fee, total and a coloured status badge.
-  Filter by status with chips. Pull down to refresh. Tap a PENDING transfer to cancel it; if the server says 409
-  (for example it was paid in the meantime), the message is shown.
+* **Transfers screen:** laid out like a wallet app. The customer's Wiremit account card sits on a stack of cards;
+  tap or swipe it to switch customer. Round quick actions (Send money, Switch, Pending, Refresh) sit under it, then a
+  spending card: sent this month counting up, a paid-versus-pending bar, and a breakdown of every status with its
+  share. Recent transfers follow, with a pill switch to filter by status. Tap a PENDING transfer to cancel it from a
+  sheet that slides up. A floating ink pill bar sits at the bottom.
 * **Send money screen:** pick one of the customer's saved recipients from a row of cards, type an amount or tap a
   quick amount, and see the fee and total as you type (fetched from `GET /fees`, so the fee rule exists in one place only). The Send button only turns on
   once the server has accepted the amount, and any 400 message from the server is shown on the screen.

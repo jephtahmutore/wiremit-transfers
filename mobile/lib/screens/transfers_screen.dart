@@ -6,11 +6,18 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'new_transfer_screen.dart';
 
-/// null means "All".
-const statusFilters = <String?>[null, 'PENDING', 'PAID', 'FAILED', 'CANCELLED'];
+/// Filter options: (label, status). null status means "All".
+const statusFilters = <(String, String?)>[
+  ('All', null),
+  ('Pending', 'PENDING'),
+  ('Paid', 'PAID'),
+  ('Failed', 'FAILED'),
+  ('Cancelled', 'CANCELLED'),
+];
 
-/// Home screen: a dark summary panel, the customer switcher, status filters
-/// and the customer's transfers, newest first. Tap a PENDING one to cancel it.
+/// Home screen, laid out like a wallet app: the customer's account card
+/// (tap or swipe to switch customer), quick actions, this month's spending
+/// with a breakdown by status, and recent transfers.
 class TransfersScreen extends StatefulWidget {
   const TransfersScreen({super.key, required this.api});
 
@@ -28,6 +35,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
   List<Transfer> _transfers = []; // what the list shows (after the filter)
   bool _loading = true;
   String? _error;
+  bool _cardForward = true; // which way the card slides when switching
 
   @override
   void initState() {
@@ -67,7 +75,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
     try {
       final all = await widget.api.transfers(customer.id);
       final shown = _status == null ? all : await widget.api.transfers(customer.id, status: _status);
-      if (!mounted) return;
+      if (!mounted || customer.id != _customer?.id) return; // the user switched customer meanwhile
       setState(() {
         _all = all;
         _transfers = shown;
@@ -118,6 +126,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
         content: Text(message),
         backgroundColor: WiremitColors.ink,
         behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 100),
         shape: const StadiumBorder(),
       ),
     );
@@ -128,9 +137,14 @@ class _TransfersScreenState extends State<TransfersScreen> {
     _loadTransfers();
   }
 
-  void _selectCustomer(Customer customer) {
+  /// Moves to the next (or previous) customer's card.
+  void _switchCustomer({bool forward = true}) {
+    if (_customers.length < 2 || _customer == null) return;
+    final index = _customers.indexWhere((c) => c.id == _customer!.id);
+    final next = (index + (forward ? 1 : -1)) % _customers.length;
     setState(() {
-      _customer = customer;
+      _cardForward = forward;
+      _customer = _customers[next < 0 ? next + _customers.length : next];
       _status = null;
     });
     _loadTransfers();
@@ -139,118 +153,207 @@ class _TransfersScreenState extends State<TransfersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: _customer == null
-          ? null
-          : PillButton(label: 'Send money', icon: Icons.arrow_forward, onPressed: _openNewTransfer),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: WiremitColors.ink,
-          onRefresh: () => _loadTransfers(showSpinner: false),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
-            children: [
-              _brandRow(),
-              const SizedBox(height: 18),
-              FadeSlideIn(child: _SummaryPanel(customer: _customer, transfers: _all)),
-              const SizedBox(height: 22),
-              const Text('CUSTOMER', style: eyebrowStyle),
-              const SizedBox(height: 10),
-              _customerSwitcher(),
-              const SizedBox(height: 22),
-              const Text('TRANSFERS', style: eyebrowStyle),
-              const SizedBox(height: 10),
-              _filters(),
-              const SizedBox(height: 14),
-              ..._listBody(),
-            ],
+      body: Stack(
+        children: [
+          SafeArea(
+            child: RefreshIndicator(
+              color: WiremitColors.ink,
+              onRefresh: () => _loadTransfers(showSpinner: false),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+                children: [
+                  _header(),
+                  const SizedBox(height: 16),
+                  _cardStack(),
+                  const SizedBox(height: 22),
+                  _actions(),
+                  const SizedBox(height: 22),
+                  if (_all.isNotEmpty) FadeSlideIn(child: _SpendingCard(transfers: _all)),
+                  if (_all.isNotEmpty) const SizedBox(height: 22),
+                  const Text('RECENT TRANSFERS', style: eyebrowStyle),
+                  const SizedBox(height: 10),
+                  _filters(),
+                  const SizedBox(height: 14),
+                  ..._listBody(),
+                ],
+              ),
+            ),
           ),
-        ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 20,
+            child: Center(
+              child: _BottomBar(
+                onSend: _openNewTransfer,
+                onRefresh: () => _loadTransfers(showSpinner: false),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _brandRow() {
+  Widget _header() {
     return Row(
       children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: const BoxDecoration(color: WiremitColors.green, shape: BoxShape.circle),
+        const Expanded(
+          child: Text(
+            'Transfers',
+            style: TextStyle(color: WiremitColors.ink, fontSize: 30, fontWeight: FontWeight.w800),
+          ),
         ),
-        const SizedBox(width: 8),
-        const Text(
-          'Wiremit Transfers',
-          style: TextStyle(color: WiremitColors.ink, fontSize: 20, fontWeight: FontWeight.w700),
+        Pressable(
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(side: BorderSide(color: WiremitColors.line)),
+            child: IconButton(
+              tooltip: 'New transfer',
+              icon: const Icon(Icons.add, color: WiremitColors.ink),
+              onPressed: _openNewTransfer,
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _customerSwitcher() {
-    if (_customers.isEmpty) {
-      return const Text('Loading customers...', style: TextStyle(color: WiremitColors.muted));
+  /// The customer's card on top of two more, like a stack of cards in a wallet.
+  Widget _cardStack() {
+    final customer = _customer;
+    if (customer == null) {
+      return const SizedBox(
+        height: 214,
+        child: Center(child: Text('Loading customers...', style: TextStyle(color: WiremitColors.muted))),
+      );
     }
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _customers.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final customer = _customers[index];
-          final selected = customer.id == _customer?.id;
-          return Pressable(
-            child: GestureDetector(
-              onTap: () => _selectCustomer(customer),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-                padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
-                decoration: BoxDecoration(
-                  color: selected ? WiremitColors.ink : Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: selected ? WiremitColors.ink : WiremitColors.line),
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: () => _switchCustomer(),
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity.abs() > 100) _switchCustomer(forward: velocity < 0);
+          },
+          child: SizedBox(
+            height: 214,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 28,
+                  right: 28,
+                  child: _backCard(const Color(0xFF0E3E4A)),
                 ),
-                child: Row(
-                  children: [
-                    Initials(name: customer.fullName, size: 34, selected: selected),
-                    const SizedBox(width: 8),
-                    Text(
-                      customer.fullName,
-                      style: TextStyle(
-                        color: selected ? Colors.white : WiremitColors.ink,
-                        fontWeight: FontWeight.w600,
+                Positioned(
+                  top: 12,
+                  left: 14,
+                  right: 14,
+                  child: _backCard(const Color(0xFF07313C)),
+                ),
+                Positioned(
+                  top: 26,
+                  left: 0,
+                  right: 0,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 380),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => SlideTransition(
+                      position: Tween<Offset>(
+                        begin: Offset(_cardForward ? 0.25 : -0.25, 0),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: WalletCard(key: ValueKey(customer.id), customer: customer),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final c in _customers)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: c.id == customer.id ? 22 : 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: c.id == customer.id ? WiremitColors.ink : WiremitColors.line,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text('Tap or swipe the card to switch customer', style: TextStyle(color: WiremitColors.muted, fontSize: 11)),
+      ],
+    );
+  }
+
+  Widget _backCard(Color color) {
+    return Container(
+      height: 60,
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(26)),
+    );
+  }
+
+  Widget _actions() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        RoundAction(icon: Icons.send_rounded, label: 'Send money', filled: true, onTap: _openNewTransfer),
+        RoundAction(icon: Icons.swap_horiz_rounded, label: 'Switch', onTap: () => _switchCustomer()),
+        RoundAction(icon: Icons.hourglass_bottom_rounded, label: 'Pending', onTap: () => _selectStatus('PENDING')),
+        RoundAction(icon: Icons.refresh_rounded, label: 'Refresh', onTap: () => _loadTransfers(showSpinner: false)),
+      ],
+    );
+  }
+
+  /// A pill-shaped switch; the green highlight slides to the chosen status.
+  Widget _filters() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: WiremitColors.line),
+      ),
+      child: Row(
+        children: [
+          for (final (label, status) in statusFilters)
+            Expanded(
+              child: GestureDetector(
+                key: ValueKey('filter-${status ?? 'ALL'}'),
+                onTap: () => _selectStatus(status),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    color: _status == status ? WiremitColors.green : Colors.transparent,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700, fontSize: 12),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          );
-        },
+        ],
       ),
-    );
-  }
-
-  Widget _filters() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final status in statusFilters)
-          ChoiceChip(
-            label: Text(status ?? 'All'),
-            selected: _status == status,
-            onSelected: (_) => _selectStatus(status),
-            showCheckmark: false,
-            selectedColor: WiremitColors.green,
-            backgroundColor: Colors.white,
-            shape: const StadiumBorder(),
-            side: BorderSide(color: _status == status ? WiremitColors.green : WiremitColors.line),
-            labelStyle: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600),
-          ),
-      ],
     );
   }
 
@@ -308,109 +411,221 @@ class _TransfersScreenState extends State<TransfersScreen> {
   }
 }
 
-/// The dark panel at the top, with a soft green glow in the corner.
-class _SummaryPanel extends StatelessWidget {
-  const _SummaryPanel({required this.customer, required this.transfers});
+/// "Sent this month" with a count-up total, a paid-versus-pending bar,
+/// and every status as a share of all the customer's transfers.
+class _SpendingCard extends StatelessWidget {
+  const _SpendingCard({required this.transfers});
 
-  final Customer? customer;
   final List<Transfer> transfers;
+
+  static const _labels = {'PAID': 'Paid', 'PENDING': 'Pending', 'FAILED': 'Failed', 'CANCELLED': 'Cancelled'};
+  static const _icons = {
+    'PAID': Icons.check_rounded,
+    'PENDING': Icons.hourglass_bottom_rounded,
+    'FAILED': Icons.error_outline_rounded,
+    'CANCELLED': Icons.block_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    var sentCents = 0;
-    var pending = 0;
+    var paidMonth = 0, pendingMonth = 0, feesMonth = 0;
+    final byStatus = <String, int>{};
+    final countByStatus = <String, int>{};
     for (final t in transfers) {
-      if (t.status == 'PENDING') pending++;
+      byStatus[t.status] = (byStatus[t.status] ?? 0) + cents(t.total);
+      countByStatus[t.status] = (countByStatus[t.status] ?? 0) + 1;
       final thisMonth = t.createdAt.year == now.year && t.createdAt.month == now.month;
-      if (thisMonth && (t.status == 'PAID' || t.status == 'PENDING')) {
-        sentCents += (double.parse(t.total) * 100).round();
-      }
+      if (!thisMonth) continue;
+      if (t.status == 'PAID') paidMonth += cents(t.total);
+      if (t.status == 'PENDING') pendingMonth += cents(t.total);
+      if (t.status == 'PAID' || t.status == 'PENDING') feesMonth += cents(t.fee);
     }
-    final firstName = customer?.fullName.split(' ').first ?? '';
-    final sent = (sentCents / 100).toStringAsFixed(2);
+    final sentMonth = paidMonth + pendingMonth;
+    final grand = byStatus.values.fold(0, (a, b) => a + b);
+    final statuses = statusColors.keys.where((s) => (byStatus[s] ?? 0) > 0).toList();
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Container(
-        color: WiremitColors.ink,
-        child: Stack(
-          children: [
-            Positioned(
-              right: -80,
-              top: -80,
-              child: Container(
-                width: 240,
-                height: 240,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [Color(0x5517CF17), Color(0x0017CF17)]),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: WiremitColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Sent this month', style: TextStyle(color: WiremitColors.muted, fontSize: 12)),
+                    const SizedBox(height: 4),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: sentMonth / 100),
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => Text(
+                        'USD ${money(value.toStringAsFixed(2))}',
+                        style: const TextStyle(color: WiremitColors.ink, fontSize: 28, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  const Text('Fees', style: TextStyle(color: WiremitColors.muted, fontSize: 12)),
                   Text(
-                    firstName.isEmpty ? 'WELCOME' : 'HI, ${firstName.toUpperCase()}',
-                    style: eyebrowStyle.copyWith(color: const Color(0xB3FFFFFF)),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text('Sent this month', style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13)),
-                  const SizedBox(height: 4),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: sentCents / 100),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) => Text(
-                      'USD ${money(value.toStringAsFixed(2))}',
-                      semanticsLabel: 'USD $sent',
-                      style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      _Stat(label: 'Pending', value: '$pending'),
-                      const SizedBox(width: 10),
-                      _Stat(label: 'Transfers', value: '${transfers.length}'),
-                      const SizedBox(width: 10),
-                      const _Stat(label: 'Fee', value: '3%'),
-                    ],
+                    'USD ${money(fromCents(feesMonth))}',
+                    style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Paid share of this month's money, growing in from the left.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Container(
+              height: 8,
+              color: const Color(0x14022731),
+              alignment: Alignment.centerLeft,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: sentMonth == 0 ? 0 : paidMonth / sentMonth),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) => FractionallySizedBox(
+                  widthFactor: value,
+                  child: Container(color: WiremitColors.green),
+                ),
+              ),
             ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'USD ${money(fromCents(paidMonth))} paid · USD ${money(fromCents(pendingMonth))} pending',
+            style: const TextStyle(color: WiremitColors.muted, fontSize: 11),
+          ),
+          if (grand > 0) ...[
+            const SizedBox(height: 18),
+            const Text('BY STATUS', style: eyebrowStyle),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (var i = 0; i < statuses.length; i++)
+                  Expanded(
+                    flex: byStatus[statuses[i]]!,
+                    child: Container(
+                      height: 8,
+                      margin: EdgeInsets.only(right: i == statuses.length - 1 ? 0 : 4),
+                      decoration: BoxDecoration(
+                        color: statusColors[statuses[i]],
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            for (final s in statuses)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: statusColors[s]!.withAlpha(30),
+                      ),
+                      child: Icon(_icons[s], size: 16, color: statusColors[s]),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_labels[s]!, style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600)),
+                          Text(
+                            '${countByStatus[s]} transfer${countByStatus[s] == 1 ? '' : 's'}',
+                            style: const TextStyle(color: WiremitColors.muted, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      'USD ${money(fromCents(byStatus[s]!))}',
+                      style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(
+                      width: 46,
+                      child: Text(
+                        '${(byStatus[s]! * 100 / grand).round()}%',
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(color: WiremitColors.muted, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+/// The floating ink pill at the bottom of the screen.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.onSend, required this.onRefresh});
 
-  final String label;
-  final String value;
+  final VoidCallback onSend;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: const Color(0x14FFFFFF),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x26FFFFFF)),
+        color: WiremitColors.ink,
+        borderRadius: BorderRadius.circular(40),
+        boxShadow: wiremitShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(value, style: const TextStyle(color: WiremitColors.green, fontWeight: FontWeight.w700, fontSize: 16)),
-          Text(label, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 11)),
+          _item(Icons.home_rounded, 'Home', selected: true, onTap: () {}),
+          _item(Icons.send_rounded, 'New transfer', onTap: onSend),
+          _item(Icons.refresh_rounded, 'Refresh', onTap: onRefresh),
         ],
+      ),
+    );
+  }
+
+  Widget _item(IconData icon, String tooltip, {required VoidCallback onTap, bool selected = false}) {
+    return Pressable(
+      child: Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 52,
+            height: 44,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: selected ? WiremitColors.green : Colors.transparent,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Icon(icon, color: selected ? WiremitColors.ink : Colors.white, size: 22),
+          ),
+        ),
       ),
     );
   }

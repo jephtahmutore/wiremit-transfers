@@ -24,6 +24,7 @@ and the test that proves it.
 | UX-3 | The app sends money and shows the fee as you type |
 | UX-4 | The app uses Wiremit's colours and look (green, ink and cream, square buttons, rounded cards) |
 | UX-5 | The app is redesigned like wiremit.com: pill buttons that press and slide, a dark summary panel with a green glow, cards that slide in one by one, a recipient picker, quick amounts and a success screen |
+| UX-6 | The app looks like a premium wallet: stacked account cards you tap or swipe, round quick actions, a spending card with a status breakdown, and a floating pill bar |
 | DOC-1 | README: setup, tests, decisions and next steps |
 
 ## Release process

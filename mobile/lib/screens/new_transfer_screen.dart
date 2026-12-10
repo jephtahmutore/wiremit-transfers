@@ -160,17 +160,21 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            const Text('SEND MONEY', style: eyebrowStyle),
+            const Text('NEW TRANSFER', style: eyebrowStyle),
           ],
         ),
         const SizedBox(height: 18),
         const Text(
-          'Who are you sending to?',
+          'Send money',
           style: TextStyle(color: WiremitColors.ink, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
         ),
         const SizedBox(height: 6),
         Text('From ${widget.customer.fullName}', style: const TextStyle(color: WiremitColors.muted)),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        FadeSlideIn(child: WalletCard(customer: widget.customer)),
+        const SizedBox(height: 20),
+        const Text('RECIPIENT', style: eyebrowStyle),
+        const SizedBox(height: 10),
         if (_loadingRecipients)
           const Padding(
             padding: EdgeInsets.all(20),
@@ -226,11 +230,11 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
       return const Text('No saved recipients', style: TextStyle(color: WiremitColors.muted));
     }
     return SizedBox(
-      height: 118,
+      height: 104,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _recipients.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        separatorBuilder: (context, index) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
           final recipient = _recipients[index];
           final selected = recipient.id == _recipient?.id;
@@ -239,35 +243,33 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
             child: Pressable(
               child: GestureDetector(
                 onTap: () => setState(() => _recipient = recipient),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  width: 120,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: selected ? WiremitColors.green : WiremitColors.line,
-                      width: selected ? 2 : 1,
-                    ),
-                    boxShadow: selected ? wiremitShadow : const [],
-                  ),
+                child: SizedBox(
+                  width: 76,
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Initials(name: recipient.fullName, size: 46, selected: selected),
-                      const SizedBox(height: 8),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selected ? WiremitColors.green : Colors.transparent,
+                            width: 2.5,
+                          ),
+                        ),
+                        child: Initials(name: recipient.fullName, size: 56, selected: selected),
+                      ),
+                      const SizedBox(height: 6),
                       Text(
                         recipient.fullName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600, fontSize: 13),
-                      ),
-                      Text(
-                        recipient.phone,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: WiremitColors.muted, fontSize: 11),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: WiremitColors.ink,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),

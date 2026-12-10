@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'models.dart';
 import 'theme.dart';
 
 /// Shrinks slightly while pressed, like a real button being pushed.
@@ -231,3 +232,158 @@ String money(String amount) {
   final whole = parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
   return parts.length > 1 ? '$whole.${parts[1]}' : whole;
 }
+
+/// Whole cents from an API money string: "103.00" -> 10300.
+int cents(String amount) => (double.parse(amount) * 100).round();
+
+/// "10300" cents -> "103.00"
+String fromCents(int value) => (value / 100).toStringAsFixed(2);
+
+/// A Wiremit sending-account card: ink with a green glow, the wordmark,
+/// the customer's name and their customer number.
+class WalletCard extends StatelessWidget {
+  const WalletCard({super.key, required this.customer});
+
+  final Customer customer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 188,
+      decoration: BoxDecoration(
+        color: WiremitColors.ink,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: wiremitShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -60,
+              top: -70,
+              child: Container(
+                width: 220,
+                height: 220,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [Color(0x6617CF17), Color(0x0017CF17)]),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: const BoxDecoration(color: WiremitColors.green, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text(
+                        'wiremit',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0x40FFFFFF)),
+                        ),
+                        child: const Text(
+                          'USD',
+                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  const Text(
+                    'SENDING ACCOUNT',
+                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    customer.fullName,
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Text(
+                        '•••• ${customer.id.toString().padLeft(4, '0')}',
+                        style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 14, letterSpacing: 2),
+                      ),
+                      const Spacer(),
+                      const Text('3% fee · min USD 2.00', style: TextStyle(color: Color(0x99FFFFFF), fontSize: 11)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A round action button with a label underneath, like a wallet app's
+/// quick actions. The filled one is the main action.
+class RoundAction extends StatelessWidget {
+  const RoundAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: filled ? WiremitColors.green : Colors.white,
+                border: filled ? null : Border.all(color: WiremitColors.line),
+              ),
+              child: Icon(icon, color: WiremitColors.ink, size: 24),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: const TextStyle(color: WiremitColors.ink, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Colours for each status, used by the breakdown bar and rows.
+const statusColors = <String, Color>{
+  'PAID': WiremitColors.green,
+  'PENDING': WiremitColors.pending,
+  'FAILED': WiremitColors.failed,
+  'CANCELLED': WiremitColors.cancelled,
+};
