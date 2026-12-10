@@ -152,11 +152,13 @@ Example 400 response:
   quick amount, and see the fee and total as you type (fetched from `GET /fees`, so the fee rule exists in one place only). The Send button only turns on
   once the server has accepted the amount, and any 400 message from the server is shown on the screen.
 
-**Look:** the app follows wiremit.com's design: Wiremit green `#17CF17`, ink `#022731` and cream `#FAF8F5`, pill-shaped
-buttons that shrink when pressed (their arrow slides forward), rounded white cards, small spaced-out uppercase labels,
-and a dark summary panel with a soft green glow. Lists slide in one card after another, amounts count up, and a
-sent transfer ends on a confirmation screen with a tick that pops in. The colours live in
-[`mobile/lib/theme.dart`](mobile/lib/theme.dart) and the moving parts in [`mobile/lib/widgets.dart`](mobile/lib/widgets.dart).
+**Look:** a dark theme built only from Wiremit's palette on wiremit.com: deep ink (`#022731`) backgrounds and cards,
+cream (`#FAF8F5`) text, and Wiremit green (`#17CF17`) as the light that draws the eye, from the green-to-teal account card
+to the selected filter and the main buttons. Amounts are shown like a banking app: a small "USD", the whole number large,
+the cents smaller, with equal-width digits so columns line up and the monthly total doesn't jitter while it counts up.
+Dates read "10 Dec, 21:05" and every transfer shows its number (#0003). Pill buttons shrink when pressed and their arrow
+slides; lists arrive one card after another. Colours live in [`mobile/lib/theme.dart`](mobile/lib/theme.dart), the
+moving parts in [`mobile/lib/widgets.dart`](mobile/lib/widgets.dart).
 
 Run it (with the API running):
 

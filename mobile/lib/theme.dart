@@ -1,22 +1,49 @@
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
-/// Wiremit's brand, as used on wiremit.com.
+/// Wiremit's brand (green #17CF17, ink #022731, cream #FAF8F5 from
+/// wiremit.com), arranged as a dark theme: deep ink surfaces, cream text
+/// and Wiremit green as the light that draws the eye.
 class WiremitColors {
-  static const green = Color(0xFF17CF17); // primary buttons, highlights
-  static const ink = Color(0xFF022731); // text, dark panels
-  static const cream = Color(0xFFFAF8F5); // page background ("canvas")
-  static const line = Color(0x24022731); // ink at 14%: card and button borders
-  static const muted = Color(0xFF5A6E73); // secondary text
-  static const greenTint = Color(0x1F17CF17); // green at 12%: selected and PAID backgrounds
-  static const pending = Color(0xFFB7791F);
-  static const failed = Color(0xFFC53030);
-  static const cancelled = Color(0xFF6B7C80);
+  // Brand
+  static const green = Color(0xFF17CF17);
+  static const mint = Color(0xFF7DF08B); // lighter green for numbers on dark
+  static const ink = Color(0xFF022731); // text on green
+  static const cream = Color(0xFFFAF8F5);
+
+  // Dark theme surfaces, all shades of Wiremit ink
+  static const bg = Color(0xFF01161C); // page
+  static const surface = Color(0xFF06303B); // cards
+  static const surfaceHigh = Color(0xFF0B3D4A); // panels, bars, sheets
+  static const text = cream; // main text
+  static const muted = Color(0xFF8FA9AE); // secondary text
+  static const line = Color(0x1FFFFFFF); // white at 12%: borders
+
+  static const greenTint = Color(0x2617CF17); // green at 15%
+
+  // Status colours, brightened to read well on dark
+  static const pending = Color(0xFFF5B544);
+  static const failed = Color(0xFFFF6B6B);
+  static const cancelled = Color(0xFF9AAEB2);
 }
 
-/// Soft ink shadow under raised cards, like the site's panels.
+/// Soft shadow under raised cards.
 const List<BoxShadow> wiremitShadow = [
-  BoxShadow(color: Color(0x1A022731), blurRadius: 30, offset: Offset(0, 12)),
+  BoxShadow(color: Color(0x66000000), blurRadius: 30, offset: Offset(0, 14)),
 ];
+
+/// A green glow for the main card and panels.
+const List<BoxShadow> greenGlow = [
+  BoxShadow(color: Color(0x4017CF17), blurRadius: 36, offset: Offset(0, 12)),
+];
+
+/// The account card: Wiremit green fading into deep teal.
+const LinearGradient cardGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF17CF17), Color(0xFF0A8F6C), Color(0xFF044A55)],
+  stops: [0, 0.55, 1],
+);
 
 /// Small spaced-out uppercase label above headings ("eyebrow" text).
 const TextStyle eyebrowStyle = TextStyle(
@@ -26,13 +53,18 @@ const TextStyle eyebrowStyle = TextStyle(
   color: WiremitColors.muted,
 );
 
+/// Digits of equal width, so amounts line up and don't jitter while counting.
+const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
 ThemeData wiremitTheme() => ThemeData(
+      brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
         seedColor: WiremitColors.green,
+        brightness: Brightness.dark,
         primary: WiremitColors.green,
         onPrimary: WiremitColors.ink,
-        secondary: WiremitColors.ink,
-        onSecondary: Colors.white,
+        surface: WiremitColors.surface,
+        onSurface: WiremitColors.text,
       ),
-      scaffoldBackgroundColor: WiremitColors.cream,
+      scaffoldBackgroundColor: WiremitColors.bg,
     );

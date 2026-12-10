@@ -93,7 +93,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
   Future<void> _cancel(Transfer transfer) async {
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: WiremitColors.cream,
+      backgroundColor: WiremitColors.surfaceHigh,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (sheetContext) => _CancelSheet(transfer: transfer),
     );
@@ -123,8 +123,8 @@ class _TransfersScreenState extends State<TransfersScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: WiremitColors.ink,
+        content: Text(message, style: const TextStyle(color: WiremitColors.text)),
+        backgroundColor: WiremitColors.surfaceHigh,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(20, 0, 20, 100),
         shape: const StadiumBorder(),
@@ -157,7 +157,8 @@ class _TransfersScreenState extends State<TransfersScreen> {
         children: [
           SafeArea(
             child: RefreshIndicator(
-              color: WiremitColors.ink,
+              color: WiremitColors.green,
+              backgroundColor: WiremitColors.surfaceHigh,
               onRefresh: () => _loadTransfers(showSpinner: false),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
@@ -201,16 +202,16 @@ class _TransfersScreenState extends State<TransfersScreen> {
         const Expanded(
           child: Text(
             'Transfers',
-            style: TextStyle(color: WiremitColors.ink, fontSize: 30, fontWeight: FontWeight.w800),
+            style: TextStyle(color: WiremitColors.text, fontSize: 30, fontWeight: FontWeight.w800),
           ),
         ),
         Pressable(
           child: Material(
-            color: Colors.white,
+            color: WiremitColors.surface,
             shape: const CircleBorder(side: BorderSide(color: WiremitColors.line)),
             child: IconButton(
               tooltip: 'New transfer',
-              icon: const Icon(Icons.add, color: WiremitColors.ink),
+              icon: const Icon(Icons.add, color: WiremitColors.text),
               onPressed: _openNewTransfer,
             ),
           ),
@@ -244,13 +245,13 @@ class _TransfersScreenState extends State<TransfersScreen> {
                   top: 0,
                   left: 28,
                   right: 28,
-                  child: _backCard(const Color(0xFF0E3E4A)),
+                  child: _backCard(const Color(0xFF0B4F45)),
                 ),
                 Positioned(
                   top: 12,
                   left: 14,
                   right: 14,
-                  child: _backCard(const Color(0xFF07313C)),
+                  child: _backCard(const Color(0xFF0D7353)),
                 ),
                 Positioned(
                   top: 26,
@@ -285,7 +286,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                 width: c.id == customer.id ? 22 : 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  color: c.id == customer.id ? WiremitColors.ink : WiremitColors.line,
+                  color: c.id == customer.id ? WiremitColors.green : WiremitColors.line,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -321,7 +322,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: WiremitColors.surface,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: WiremitColors.line),
       ),
@@ -345,7 +346,11 @@ class _TransfersScreenState extends State<TransfersScreen> {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         label,
-                        style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700, fontSize: 12),
+                        style: TextStyle(
+                          color: _status == status ? WiremitColors.ink : WiremitColors.text,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -371,7 +376,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
         _Panel(
           child: Column(
             children: [
-              Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: WiremitColors.ink)),
+              Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: WiremitColors.text)),
               const SizedBox(height: 14),
               PillButton(
                 label: 'Try again',
@@ -448,7 +453,7 @@ class _SpendingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: WiremitColors.surface,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: WiremitColors.line),
       ),
@@ -468,9 +473,10 @@ class _SpendingCard extends StatelessWidget {
                       tween: Tween(begin: 0, end: sentMonth / 100),
                       duration: const Duration(milliseconds: 800),
                       curve: Curves.easeOutCubic,
-                      builder: (context, value, _) => Text(
-                        'USD ${money(value.toStringAsFixed(2))}',
-                        style: const TextStyle(color: WiremitColors.ink, fontSize: 28, fontWeight: FontWeight.w800),
+                      builder: (context, value, _) => MoneyText(
+                        value.toStringAsFixed(2),
+                        size: 34,
+                        color: WiremitColors.mint,
                       ),
                     ),
                   ],
@@ -480,10 +486,7 @@ class _SpendingCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   const Text('Fees', style: TextStyle(color: WiremitColors.muted, fontSize: 12)),
-                  Text(
-                    'USD ${money(fromCents(feesMonth))}',
-                    style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700),
-                  ),
+                  MoneyText(fromCents(feesMonth), size: 16),
                 ],
               ),
             ],
@@ -494,7 +497,7 @@ class _SpendingCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
             child: Container(
               height: 8,
-              color: const Color(0x14022731),
+              color: const Color(0x1FFFFFFF),
               alignment: Alignment.centerLeft,
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: sentMonth == 0 ? 0 : paidMonth / sentMonth),
@@ -552,7 +555,7 @@ class _SpendingCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_labels[s]!, style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600)),
+                          Text(_labels[s]!, style: const TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w600)),
                           Text(
                             '${countByStatus[s]} transfer${countByStatus[s] == 1 ? '' : 's'}',
                             style: const TextStyle(color: WiremitColors.muted, fontSize: 11),
@@ -560,10 +563,7 @@ class _SpendingCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text(
-                      'USD ${money(fromCents(byStatus[s]!))}',
-                      style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700),
-                    ),
+                    MoneyText(fromCents(byStatus[s]!), size: 16),
                     SizedBox(
                       width: 46,
                       child: Text(
@@ -594,8 +594,9 @@ class _BottomBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: WiremitColors.ink,
+        color: WiremitColors.surfaceHigh,
         borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: WiremitColors.line),
         boxShadow: wiremitShadow,
       ),
       child: Row(
@@ -623,7 +624,7 @@ class _BottomBar extends StatelessWidget {
               color: selected ? WiremitColors.green : Colors.transparent,
               borderRadius: BorderRadius.circular(30),
             ),
-            child: Icon(icon, color: selected ? WiremitColors.ink : Colors.white, size: 22),
+            child: Icon(icon, color: selected ? WiremitColors.ink : WiremitColors.text, size: 22),
           ),
         ),
       ),
@@ -643,7 +644,7 @@ class _Panel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: WiremitColors.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: WiremitColors.line),
       ),
@@ -678,7 +679,7 @@ class _TransferCardState extends State<TransferCard> {
           curve: Curves.easeOut,
           transform: Matrix4.translationValues(0, _hover ? -2 : 0, 0),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: WiremitColors.surface,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: _hover ? const Color(0x4717CF17) : WiremitColors.line),
             boxShadow: _hover ? wiremitShadow : const [],
@@ -700,7 +701,7 @@ class _TransferCardState extends State<TransferCard> {
                         children: [
                           Text(
                             t.recipientName,
-                            style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700, fontSize: 15),
+                            style: const TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w700, fontSize: 15),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -708,8 +709,9 @@ class _TransferCardState extends State<TransferCard> {
                             style: const TextStyle(color: WiremitColors.muted, fontSize: 12),
                           ),
                           Text(
-                            t.isPending ? '${formatDate(t.createdAt)}  ·  tap to cancel' : formatDate(t.createdAt),
-                            style: const TextStyle(color: WiremitColors.muted, fontSize: 12),
+                            '#${t.id.toString().padLeft(4, '0')}  ·  ${formatDate(t.createdAt)}'
+                            '${t.isPending ? '  ·  tap to cancel' : ''}',
+                            style: const TextStyle(color: WiremitColors.muted, fontSize: 12, fontFeatures: tabular),
                           ),
                         ],
                       ),
@@ -717,10 +719,7 @@ class _TransferCardState extends State<TransferCard> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          'USD ${money(t.total)}',
-                          style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700, fontSize: 15),
-                        ),
+                        MoneyText(t.total, size: 18),
                         const SizedBox(height: 6),
                         StatusPill(status: t.status),
                       ],
@@ -753,7 +752,7 @@ class _CancelSheet extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'Cancel this transfer?',
-            style: TextStyle(color: WiremitColors.ink, fontSize: 22, fontWeight: FontWeight.w700),
+            style: TextStyle(color: WiremitColors.text, fontSize: 22, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
@@ -779,7 +778,11 @@ class _CancelSheet extends StatelessWidget {
   }
 }
 
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// "10 Dec, 21:05", with the year added only when it isn't this year.
 String formatDate(DateTime time) {
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${time.year}-${two(time.month)}-${two(time.day)} ${two(time.hour)}:${two(time.minute)}';
+  final year = time.year == DateTime.now().year ? '' : ' ${time.year}';
+  return '${time.day} ${_months[time.month - 1]}$year, ${two(time.hour)}:${two(time.minute)}';
 }

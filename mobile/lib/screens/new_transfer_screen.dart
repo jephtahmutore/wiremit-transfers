@@ -150,11 +150,11 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
           children: [
             Pressable(
               child: Material(
-                color: Colors.white,
+                color: WiremitColors.surface,
                 shape: const CircleBorder(side: BorderSide(color: WiremitColors.line)),
                 child: IconButton(
                   tooltip: 'Back',
-                  icon: const Icon(Icons.arrow_back, color: WiremitColors.ink),
+                  icon: const Icon(Icons.arrow_back, color: WiremitColors.text),
                   onPressed: _close,
                 ),
               ),
@@ -166,7 +166,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
         const SizedBox(height: 18),
         const Text(
           'Send money',
-          style: TextStyle(color: WiremitColors.ink, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
+          style: TextStyle(color: WiremitColors.text, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
         ),
         const SizedBox(height: 6),
         Text('From ${widget.customer.fullName}', style: const TextStyle(color: WiremitColors.muted)),
@@ -193,10 +193,10 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
                 child: ActionChip(
                   label: Text('USD $amount'),
                   onPressed: () => _pickAmount(amount),
-                  backgroundColor: Colors.white,
+                  backgroundColor: WiremitColors.surface,
                   shape: const StadiumBorder(),
                   side: const BorderSide(color: WiremitColors.line),
-                  labelStyle: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w600),
+                  labelStyle: const TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w600),
                 ),
               ),
           ],
@@ -266,7 +266,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: WiremitColors.ink,
+                          color: WiremitColors.text,
                           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                           fontSize: 12,
                         ),
@@ -286,7 +286,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: WiremitColors.surface,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: _amountError == null ? WiremitColors.line : WiremitColors.failed),
       ),
@@ -297,7 +297,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
           TextField(
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: const TextStyle(color: WiremitColors.ink, fontSize: 38, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: WiremitColors.text, fontSize: 40, fontWeight: FontWeight.w800, fontFeatures: tabular),
             cursorColor: WiremitColors.green,
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -308,7 +308,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
               prefixText: 'USD ',
               prefixStyle: const TextStyle(color: WiremitColors.muted, fontSize: 22, fontWeight: FontWeight.w600),
               hintText: '0.00',
-              hintStyle: const TextStyle(color: Color(0x33022731)),
+              hintStyle: const TextStyle(color: Color(0x33FFFFFF)),
               helperText: 'Between 10.00 and 1,000.00',
               helperStyle: const TextStyle(color: WiremitColors.muted),
               errorText: _amountError,
@@ -336,15 +336,16 @@ class FeeBreakdown extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: WiremitColors.ink,
+          color: WiremitColors.surfaceHigh,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: wiremitShadow,
+          border: Border.all(color: const Color(0x4D17CF17)),
+          boxShadow: greenGlow,
         ),
         child: Column(
           children: [
-            _row('Amount', 'USD ${money(quote.amount)}'),
+            _row('Amount', quote.amount),
             const SizedBox(height: 10),
-            _row('Fee (3%, minimum USD 2.00)', 'USD ${quote.fee}'),
+            _row('Fee (3%, minimum USD 2.00)', quote.fee),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Divider(height: 1, color: Color(0x26FFFFFF)),
@@ -352,11 +353,8 @@ class FeeBreakdown extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('You pay', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
-                Text(
-                  'USD ${money(quote.total)}',
-                  style: const TextStyle(color: WiremitColors.green, fontWeight: FontWeight.w800, fontSize: 22),
-                ),
+                const Text('You pay', style: TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w600, fontSize: 15)),
+                MoneyText(quote.total, size: 28, color: WiremitColors.mint),
               ],
             ),
           ],
@@ -370,7 +368,7 @@ class FeeBreakdown extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Flexible(child: Text(label, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13))),
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        MoneyText(value, size: 16),
       ],
     );
   }
@@ -407,7 +405,7 @@ class _Success extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'Money on its way',
-            style: TextStyle(color: WiremitColors.ink, fontSize: 26, fontWeight: FontWeight.w700),
+            style: TextStyle(color: WiremitColors.text, fontSize: 26, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(

@@ -66,7 +66,8 @@ class _PillButtonState extends State<PillButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null && !widget.busy;
-    final background = widget.primary ? WiremitColors.green : WiremitColors.cream;
+    final background = widget.primary ? WiremitColors.green : WiremitColors.surface;
+    final foreground = widget.primary ? WiremitColors.ink : WiremitColors.text;
     return Listener(
       onPointerDown: (_) => setState(() => _down = enabled),
       onPointerUp: (_) => setState(() => _down = false),
@@ -95,25 +96,25 @@ class _PillButtonState extends State<PillButton> {
                     children: [
                       Text(
                         widget.label,
-                        style: const TextStyle(
-                          color: WiremitColors.ink,
+                        style: TextStyle(
+                          color: foreground,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       if (widget.busy) ...[
                         const SizedBox(width: 12),
-                        const SizedBox(
+                        SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: WiremitColors.ink),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
                         ),
                       ] else if (widget.icon != null) ...[
                         const SizedBox(width: 10),
                         AnimatedSlide(
                           offset: Offset(_down ? 0.35 : 0, 0),
                           duration: const Duration(milliseconds: 160),
-                          child: Icon(widget.icon, size: 18, color: WiremitColors.ink),
+                          child: Icon(widget.icon, size: 18, color: foreground),
                         ),
                       ],
                     ],
@@ -176,7 +177,7 @@ class Initials extends StatelessWidget {
       child: Text(
         letters,
         style: TextStyle(
-          color: WiremitColors.ink,
+          color: selected ? WiremitColors.ink : WiremitColors.text,
           fontWeight: FontWeight.w700,
           fontSize: size * 0.34,
         ),
@@ -193,16 +194,16 @@ class StatusPill extends StatelessWidget {
 
   static const _colors = <String, Color>{
     'PENDING': WiremitColors.pending,
-    'PAID': Color(0xFF0E8A0E),
+    'PAID': WiremitColors.mint,
     'FAILED': WiremitColors.failed,
     'CANCELLED': WiremitColors.cancelled,
   };
 
   static const _backgrounds = <String, Color>{
-    'PENDING': Color(0x1FB7791F),
+    'PENDING': Color(0x26F5B544),
     'PAID': WiremitColors.greenTint,
-    'FAILED': Color(0x1AC53030),
-    'CANCELLED': Color(0x1A6B7C80),
+    'FAILED': Color(0x26FF6B6B),
+    'CANCELLED': Color(0x269AAEB2),
   };
 
   @override
@@ -210,7 +211,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: _backgrounds[status] ?? const Color(0x1A6B7C80),
+        color: _backgrounds[status] ?? const Color(0x269AAEB2),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -251,9 +252,9 @@ class WalletCard extends StatelessWidget {
     return Container(
       height: 188,
       decoration: BoxDecoration(
-        color: WiremitColors.ink,
+        gradient: cardGradient,
         borderRadius: BorderRadius.circular(26),
-        boxShadow: wiremitShadow,
+        boxShadow: greenGlow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
@@ -267,7 +268,7 @@ class WalletCard extends StatelessWidget {
                 height: 220,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [Color(0x6617CF17), Color(0x0017CF17)]),
+                  gradient: RadialGradient(colors: [Color(0x55FFFFFF), Color(0x00FFFFFF)]),
                 ),
               ),
             ),
@@ -281,23 +282,23 @@ class WalletCard extends StatelessWidget {
                       Container(
                         width: 9,
                         height: 9,
-                        decoration: const BoxDecoration(color: WiremitColors.green, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(color: WiremitColors.ink, shape: BoxShape.circle),
                       ),
                       const SizedBox(width: 6),
                       const Text(
                         'wiremit',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17),
+                        style: TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w800, fontSize: 17),
                       ),
                       const Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0x40FFFFFF)),
+                          border: Border.all(color: const Color(0x55022731)),
                         ),
                         child: const Text(
                           'USD',
-                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: WiremitColors.ink, fontSize: 11, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
@@ -305,22 +306,22 @@ class WalletCard extends StatelessWidget {
                   const Spacer(),
                   const Text(
                     'SENDING ACCOUNT',
-                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: Color(0xB3022731), fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     customer.fullName,
-                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                    style: const TextStyle(color: WiremitColors.ink, fontSize: 22, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
                       Text(
                         '•••• ${customer.id.toString().padLeft(4, '0')}',
-                        style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 14, letterSpacing: 2),
+                        style: const TextStyle(color: Color(0xE6022731), fontSize: 14, letterSpacing: 2, fontFeatures: tabular),
                       ),
                       const Spacer(),
-                      const Text('3% fee · min USD 2.00', style: TextStyle(color: Color(0x99FFFFFF), fontSize: 11)),
+                      const Text('3% fee · min USD 2.00', style: TextStyle(color: Color(0xB3022731), fontSize: 11)),
                     ],
                   ),
                 ],
@@ -363,15 +364,15 @@ class RoundAction extends StatelessWidget {
               height: 56,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: filled ? WiremitColors.green : Colors.white,
+                color: filled ? WiremitColors.green : WiremitColors.surface,
                 border: filled ? null : Border.all(color: WiremitColors.line),
               ),
-              child: Icon(icon, color: WiremitColors.ink, size: 24),
+              child: Icon(icon, color: filled ? WiremitColors.ink : WiremitColors.text, size: 24),
             ),
             const SizedBox(height: 8),
             Text(
               label,
-              style: const TextStyle(color: WiremitColors.ink, fontSize: 12, fontWeight: FontWeight.w600),
+              style: const TextStyle(color: WiremitColors.text, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -387,3 +388,42 @@ const statusColors = <String, Color>{
   'FAILED': WiremitColors.failed,
   'CANCELLED': WiremitColors.cancelled,
 };
+
+/// An amount the way a banking app shows it: a small "USD", the whole
+/// number large, and the cents smaller. "1030.00" shows as USD 1,030.00.
+class MoneyText extends StatelessWidget {
+  const MoneyText(this.amount, {super.key, this.size = 16, this.color = WiremitColors.text});
+
+  final String amount;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final formatted = money(amount);
+    final dot = formatted.indexOf('.');
+    final whole = dot < 0 ? formatted : formatted.substring(0, dot);
+    final cents = dot < 0 ? '' : formatted.substring(dot);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: 'USD ',
+            style: TextStyle(
+              fontSize: size * 0.55,
+              color: WiremitColors.muted,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1,
+            ),
+          ),
+          TextSpan(text: whole, style: TextStyle(fontSize: size, color: color, fontWeight: FontWeight.w800)),
+          TextSpan(
+            text: cents,
+            style: TextStyle(fontSize: size * 0.62, color: color.withAlpha(190), fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+      style: const TextStyle(fontFeatures: tabular),
+    );
+  }
+}
