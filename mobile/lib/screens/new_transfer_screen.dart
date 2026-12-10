@@ -185,20 +185,34 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
         const SizedBox(height: 18),
         FadeSlideIn(index: 1, child: _amountCard()),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
+        // Quick amounts: four equal pills in one row.
+        Row(
           children: [
-            for (final amount in quickAmounts)
-              Pressable(
-                child: ActionChip(
-                  label: Text('USD $amount'),
-                  onPressed: () => _pickAmount(amount),
-                  backgroundColor: WiremitColors.surface,
-                  shape: const StadiumBorder(),
-                  side: const BorderSide(color: WiremitColors.line),
-                  labelStyle: const TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w600),
+            for (var i = 0; i < quickAmounts.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Pressable(
+                  child: Material(
+                    color: WiremitColors.surface,
+                    shape: const StadiumBorder(side: BorderSide(color: WiremitColors.line)),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: () => _pickAmount(quickAmounts[i]),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Center(
+                          child: Text(
+                            'USD ${quickAmounts[i]}',
+                            maxLines: 1,
+                            style: const TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
+            ],
           ],
         ),
         const SizedBox(height: 16),
@@ -230,7 +244,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
       return const Text('No saved recipients', style: TextStyle(color: WiremitColors.muted));
     }
     return SizedBox(
-      height: 104,
+      height: 120,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _recipients.length,
@@ -244,7 +258,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
               child: GestureDetector(
                 onTap: () => setState(() => _recipient = recipient),
                 child: SizedBox(
-                  width: 76,
+                  width: 80,
                   child: Column(
                     children: [
                       AnimatedContainer(
@@ -262,7 +276,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
                       const SizedBox(height: 6),
                       Text(
                         recipient.fullName,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(

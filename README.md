@@ -105,6 +105,10 @@ from `queries.sql` (`test_queries.py`), the fee (`test_fees.py`) and every endpo
 cd mobile && flutter pub get && flutter test
 ```
 
+`mobile/test/buttons_test.dart` taps every button in the app (switch, filters, pending, refresh, cancel and keep,
+plus, back, quick amounts, recipients, send, back to transfers) against a fake server that remembers changes,
+and checks each one does its job.
+
 **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push:
 
 1. API tests against a PostgreSQL service container, after running all three SQL files.
@@ -152,7 +156,8 @@ Example 400 response:
   quick amount, and see the fee and total as you type (fetched from `GET /fees`, so the fee rule exists in one place only). The Send button only turns on
   once the server has accepted the amount, and any 400 message from the server is shown on the screen.
 
-**Look:** a dark theme built only from Wiremit's palette on wiremit.com: deep ink (`#022731`) backgrounds and cards,
+**Look:** the app uses Plus Jakarta Sans (bundled in `mobile/fonts`, SIL Open Font License), a free geometric font
+close to the one on wiremit.com, and a dark theme built only from Wiremit's palette on wiremit.com: deep ink (`#022731`) backgrounds and cards,
 cream (`#FAF8F5`) text, and Wiremit green (`#17CF17`) as the light that draws the eye, from the green-to-teal account card
 to the selected filter and the main buttons. Amounts are shown like a banking app: a small "USD", the whole number large,
 the cents smaller, with equal-width digits so columns line up and the monthly total doesn't jitter while it counts up.

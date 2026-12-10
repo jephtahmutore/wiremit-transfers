@@ -19,7 +19,7 @@ class _PressableState extends State<Pressable> {
   bool _down = false;
 
   void _set(bool down) {
-    if (widget.enabled && _down != down) setState(() => _down = down);
+    if (mounted && widget.enabled && _down != down) setState(() => _down = down);
   }
 
   @override
@@ -63,15 +63,19 @@ class PillButton extends StatefulWidget {
 class _PillButtonState extends State<PillButton> {
   bool _down = false;
 
+  void _press(bool down) {
+    if (mounted && _down != down) setState(() => _down = down);
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null && !widget.busy;
     final background = widget.primary ? WiremitColors.green : WiremitColors.surface;
     final foreground = widget.primary ? WiremitColors.ink : WiremitColors.text;
     return Listener(
-      onPointerDown: (_) => setState(() => _down = enabled),
-      onPointerUp: (_) => setState(() => _down = false),
-      onPointerCancel: (_) => setState(() => _down = false),
+      onPointerDown: (_) => _press(enabled),
+      onPointerUp: (_) => _press(false),
+      onPointerCancel: (_) => _press(false),
       child: AnimatedScale(
         scale: _down ? 0.96 : 1,
         duration: const Duration(milliseconds: 120),
@@ -200,10 +204,10 @@ class StatusPill extends StatelessWidget {
   };
 
   static const _backgrounds = <String, Color>{
-    'PENDING': Color(0x26F5B544),
+    'PENDING': Color(0x29F7C266),
     'PAID': WiremitColors.greenTint,
-    'FAILED': Color(0x26FF6B6B),
-    'CANCELLED': Color(0x269AAEB2),
+    'FAILED': Color(0x29FF8A8A),
+    'CANCELLED': Color(0x29B8C7CA),
   };
 
   @override
@@ -211,7 +215,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: _backgrounds[status] ?? const Color(0x269AAEB2),
+        color: _backgrounds[status] ?? const Color(0x29B8C7CA),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 /// Wiremit's brand (green #17CF17, ink #022731, cream #FAF8F5 from
@@ -7,24 +6,24 @@ import 'package:flutter/material.dart';
 class WiremitColors {
   // Brand
   static const green = Color(0xFF17CF17);
-  static const mint = Color(0xFF7DF08B); // lighter green for numbers on dark
+  static const mint = Color(0xFF8CF59A); // light green for key numbers on dark
   static const ink = Color(0xFF022731); // text on green
   static const cream = Color(0xFFFAF8F5);
 
   // Dark theme surfaces, all shades of Wiremit ink
   static const bg = Color(0xFF01161C); // page
-  static const surface = Color(0xFF06303B); // cards
-  static const surfaceHigh = Color(0xFF0B3D4A); // panels, bars, sheets
+  static const surface = Color(0xFF072F39); // cards
+  static const surfaceHigh = Color(0xFF0C3C48); // panels, bars, sheets
   static const text = cream; // main text
-  static const muted = Color(0xFF8FA9AE); // secondary text
-  static const line = Color(0x1FFFFFFF); // white at 12%: borders
+  static const muted = Color(0xFFA9C1C5); // secondary text, light enough to read on dark
+  static const line = Color(0x24FFFFFF); // white at 14%: borders
 
   static const greenTint = Color(0x2617CF17); // green at 15%
 
   // Status colours, brightened to read well on dark
-  static const pending = Color(0xFFF5B544);
-  static const failed = Color(0xFFFF6B6B);
-  static const cancelled = Color(0xFF9AAEB2);
+  static const pending = Color(0xFFF7C266);
+  static const failed = Color(0xFFFF8A8A);
+  static const cancelled = Color(0xFFB8C7CA);
 }
 
 /// Soft shadow under raised cards.
@@ -56,8 +55,12 @@ const TextStyle eyebrowStyle = TextStyle(
 /// Digits of equal width, so amounts line up and don't jitter while counting.
 const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
+/// The app's font, bundled in mobile/fonts.
+const String wiremitFont = 'PlusJakartaSans';
+
 ThemeData wiremitTheme() => ThemeData(
       brightness: Brightness.dark,
+      fontFamily: wiremitFont,
       colorScheme: ColorScheme.fromSeed(
         seedColor: WiremitColors.green,
         brightness: Brightness.dark,

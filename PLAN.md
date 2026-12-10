@@ -26,6 +26,7 @@ and the test that proves it.
 | UX-5 | The app is redesigned like wiremit.com: pill buttons that press and slide, a dark summary panel with a green glow, cards that slide in one by one, a recipient picker, quick amounts and a success screen |
 | UX-6 | The app looks like a premium wallet: stacked account cards you tap or swipe, round quick actions, a spending card with a status breakdown, and a floating pill bar |
 | UX-7 | Dark Wiremit theme: deep ink background, green gradient account card, cream text, bright status colours, amounts with big numbers and small cents, friendlier dates and transfer numbers |
+| UX-8 | Every button tested and polished: bundled Plus Jakarta Sans font, lighter text on dark, light snackbars, quick amounts in one aligned row, full recipient names |
 | DOC-1 | README: setup, tests, decisions and next steps |
 
 ## Release process

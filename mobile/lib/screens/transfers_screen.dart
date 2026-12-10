@@ -123,8 +123,8 @@ class _TransfersScreenState extends State<TransfersScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: const TextStyle(color: WiremitColors.text)),
-        backgroundColor: WiremitColors.surfaceHigh,
+        content: Text(message, style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700)),
+        backgroundColor: WiremitColors.cream,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(20, 0, 20, 100),
         shape: const StadiumBorder(),
