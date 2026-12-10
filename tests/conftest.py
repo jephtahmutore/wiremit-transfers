@@ -51,3 +51,11 @@ def empty_db(database):
     load_sql("schema.sql")
     with psycopg.connect(**database, row_factory=dict_row, autocommit=True) as conn:
         yield conn
+
+
+@pytest.fixture
+def sample_db(database):
+    """A connection to a database loaded with schema.sql and seed.sql."""
+    load_sql("schema.sql", "seed.sql")
+    with psycopg.connect(**database, row_factory=dict_row, autocommit=True) as conn:
+        yield conn
