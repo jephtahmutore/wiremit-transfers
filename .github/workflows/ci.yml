@@ -47,6 +47,24 @@ jobs:
       - name: Run tests
         run: pytest -v
 
+  # Static analysis and tests for the Flutter app in mobile/.
+  flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
   # Proves the one-command Docker setup works: build, start, call the API, run the tests in Docker.
   docker:
     runs-on: ubuntu-latest
