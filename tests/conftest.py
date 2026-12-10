@@ -59,3 +59,14 @@ def sample_db(database):
     load_sql("schema.sql", "seed.sql")
     with psycopg.connect(**database, row_factory=dict_row, autocommit=True) as conn:
         yield conn
+
+
+@pytest.fixture
+def client(sample_db):
+    """An API test client, with the sample data freshly loaded."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as test_client:
+        yield test_client
