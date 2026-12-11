@@ -260,11 +260,11 @@ class _TransfersScreenState extends State<TransfersScreen> {
         ),
         Pressable(
           child: Material(
-            color: WiremitColors.surface,
-            shape: const CircleBorder(side: BorderSide(color: WiremitColors.line)),
+            color: WiremitColors.button,
+            shape: const CircleBorder(),
             child: IconButton(
               tooltip: 'New transfer',
-              icon: const Icon(Icons.add, color: WiremitColors.text),
+              icon: const Icon(Icons.add_rounded, color: WiremitColors.ink),
               onPressed: _openNewTransfer,
             ),
           ),

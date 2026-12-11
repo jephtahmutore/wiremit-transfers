@@ -70,8 +70,8 @@ class _PillButtonState extends State<PillButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null && !widget.busy;
-    final background = widget.primary ? WiremitColors.green : WiremitColors.surface;
-    final foreground = widget.primary ? WiremitColors.ink : WiremitColors.text;
+    final background = widget.primary ? WiremitColors.green : WiremitColors.button;
+    const foreground = WiremitColors.ink;
     return Listener(
       onPointerDown: (_) => _press(enabled),
       onPointerUp: (_) => _press(false),
@@ -85,7 +85,7 @@ class _PillButtonState extends State<PillButton> {
           child: Material(
             color: background,
             shape: StadiumBorder(
-              side: widget.primary ? BorderSide.none : const BorderSide(color: WiremitColors.line),
+              side: BorderSide.none,
             ),
             child: InkWell(
               customBorder: const StadiumBorder(),
@@ -383,10 +383,9 @@ class RoundAction extends StatelessWidget {
               height: 56,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: filled ? WiremitColors.green : WiremitColors.surface,
-                border: filled ? null : Border.all(color: WiremitColors.line),
+                color: filled ? WiremitColors.green : WiremitColors.button,
               ),
-              child: Icon(icon, color: filled ? WiremitColors.ink : WiremitColors.text, size: 24),
+              child: Icon(icon, color: WiremitColors.ink, size: 24),
             ),
             const SizedBox(height: 8),
             Text(

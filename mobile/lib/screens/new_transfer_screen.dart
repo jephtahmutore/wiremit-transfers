@@ -201,11 +201,11 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
           children: [
             Pressable(
               child: Material(
-                color: WiremitColors.surface,
-                shape: const CircleBorder(side: BorderSide(color: WiremitColors.line)),
+                color: WiremitColors.button,
+                shape: const CircleBorder(),
                 child: IconButton(
                   tooltip: 'Back',
-                  icon: const Icon(Icons.arrow_back, color: WiremitColors.text),
+                  icon: const Icon(Icons.arrow_back_rounded, color: WiremitColors.ink),
                   onPressed: _close,
                 ),
               ),
@@ -244,8 +244,8 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
               Expanded(
                 child: Pressable(
                   child: Material(
-                    color: WiremitColors.surface,
-                    shape: const StadiumBorder(side: BorderSide(color: WiremitColors.line)),
+                    color: WiremitColors.button,
+                    shape: const StadiumBorder(),
                     child: InkWell(
                       customBorder: const StadiumBorder(),
                       onTap: () => _pickAmount(quickAmounts[i]),
@@ -255,7 +255,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
                           child: Text(
                             'USD ${quickAmounts[i]}',
                             maxLines: 1,
-                            style: const TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w700, fontSize: 12),
+                            style: const TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w700, fontSize: 12),
                           ),
                         ),
                       ),

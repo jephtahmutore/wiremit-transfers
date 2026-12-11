@@ -20,6 +20,9 @@ class WiremitColors {
 
   static const greenTint = Color(0x2617CF17); // green at 15%
 
+  // Secondary buttons: white with ink icons and text, so they stand out on the dark page.
+  static const button = Color(0xFFFFFFFF);
+
   // Status colours, brightened to read well on dark
   static const pending = Color(0xFFF7C266);
   static const failed = Color(0xFFFF8A8A);
