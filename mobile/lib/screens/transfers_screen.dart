@@ -7,12 +7,12 @@ import '../widgets.dart';
 import 'new_transfer_screen.dart';
 
 /// Filter options: (label, status). null status means "All".
+/// Four buttons so they fit across a phone; cancelled transfers show under All.
 const statusFilters = <(String, String?)>[
   ('All', null),
   ('Pending', 'PENDING'),
   ('Paid', 'PAID'),
   ('Failed', 'FAILED'),
-  ('Cancelled', 'CANCELLED'),
 ];
 
 /// Home screen, laid out like a wallet app: the customer's account card

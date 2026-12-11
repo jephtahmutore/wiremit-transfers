@@ -152,12 +152,14 @@ void main() {
 
   testWidgets('every filter button asks for its status, and All shows everything', (tester) async {
     final server = await startApp(tester);
-    for (final status in ['PENDING', 'PAID', 'FAILED', 'CANCELLED']) {
+    // UX-13: the filter row has four buttons; there is no Cancelled button.
+    expect(find.byKey(const ValueKey('filter-CANCELLED')), findsNothing);
+    for (final status in ['PENDING', 'PAID', 'FAILED']) {
       await tester.tap(find.byKey(ValueKey('filter-$status')));
       await tester.pumpAndSettle();
       expect(server.requests, contains('GET /customers/1/transfers?status=$status'));
     }
-    expect(find.text('No transfers'), findsOneWidget); // customer 1 has no cancelled transfers
+    expect(find.text('No transfers'), findsOneWidget); // customer 1 has no failed transfers
 
     await tester.tap(find.byKey(const ValueKey('filter-ALL')));
     await tester.pumpAndSettle();

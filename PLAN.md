@@ -31,6 +31,7 @@ and the test that proves it.
 | UX-10 | Secondary buttons are white with ink icons (Back, plus, Switch, Pending, Refresh, quick amounts, Keep it), so they stand out on the dark page |
 | UX-11 | Easier navigation: the bottom bar shows names under its icons (Home, Send, Refresh) and Back is a white button that says Back |
 | UX-12 | Back stands out: the send screen has a light bar across the top with a dark Back button on it |
+| UX-13 | Filters fit on one line: the Cancelled filter button is removed; cancelled transfers still show under All |
 | DOC-1 | README: setup, tests, decisions and next steps |
 
 ## Release process
