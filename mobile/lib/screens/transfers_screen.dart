@@ -212,7 +212,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
   Widget _phoneLayout(double width) {
     return _refreshable(
       ListView(
-        padding: EdgeInsets.fromLTRB(sidePadding(width), 12, sidePadding(width), 120),
+        padding: EdgeInsets.fromLTRB(sidePadding(width), 12, sidePadding(width), 130),
         children: [..._overview(), const SizedBox(height: 22), ..._activity()],
       ),
     );
@@ -659,29 +659,39 @@ class _BottomBar extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _item(Icons.home_rounded, 'Home', selected: true, onTap: () {}),
-          _item(Icons.send_rounded, 'New transfer', onTap: onSend),
-          _item(Icons.refresh_rounded, 'Refresh', onTap: onRefresh),
+          _item(Icons.home_rounded, 'Home', 'Home', selected: true, onTap: () {}),
+          _item(Icons.send_rounded, 'Send', 'New transfer', onTap: onSend),
+          _item(Icons.refresh_rounded, 'Refresh', 'Refresh', onTap: onRefresh),
         ],
       ),
     );
   }
 
-  Widget _item(IconData icon, String tooltip, {required VoidCallback onTap, bool selected = false}) {
+  /// One bar button: an icon with its name underneath, so every button says what it does.
+  Widget _item(IconData icon, String label, String tooltip, {required VoidCallback onTap, bool selected = false}) {
+    final color = selected ? WiremitColors.ink : WiremitColors.text;
     return Pressable(
       child: Tooltip(
         message: tooltip,
         child: GestureDetector(
           onTap: onTap,
+          behavior: HitTestBehavior.opaque,
           child: Container(
-            width: 52,
-            height: 44,
+            width: 76,
+            height: 56,
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
               color: selected ? WiremitColors.green : Colors.transparent,
               borderRadius: BorderRadius.circular(30),
             ),
-            child: Icon(icon, color: selected ? WiremitColors.ink : WiremitColors.text, size: 22),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(height: 2),
+                Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+              ],
+            ),
           ),
         ),
       ),

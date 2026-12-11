@@ -199,14 +199,28 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     return [
         Row(
           children: [
+            // A white "Back" button with its name on it, easy to spot and to tap.
             Pressable(
-              child: Material(
-                color: WiremitColors.button,
-                shape: const CircleBorder(),
-                child: IconButton(
-                  tooltip: 'Back',
-                  icon: const Icon(Icons.arrow_back_rounded, color: WiremitColors.ink),
-                  onPressed: _close,
+              child: Tooltip(
+                message: 'Back',
+                child: Material(
+                  color: WiremitColors.button,
+                  shape: const StadiumBorder(),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: _close,
+                    child: const Padding(
+                      padding: EdgeInsets.fromLTRB(12, 10, 16, 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.arrow_back_rounded, color: WiremitColors.ink, size: 20),
+                          SizedBox(width: 6),
+                          Text('Back', style: TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

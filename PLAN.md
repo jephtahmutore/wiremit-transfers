@@ -29,6 +29,7 @@ and the test that proves it.
 | UX-8 | Every button tested and polished: bundled Plus Jakarta Sans font, lighter text on dark, light snackbars, quick amounts in one aligned row, full recipient names |
 | UX-9 | Responsive layout and a Send button that is always in view: one centred column on phones and tablets, two columns on laptops, Send pinned to the bottom |
 | UX-10 | Secondary buttons are white with ink icons (Back, plus, Switch, Pending, Refresh, quick amounts, Keep it), so they stand out on the dark page |
+| UX-11 | Easier navigation: the bottom bar shows names under its icons (Home, Send, Refresh) and Back is a white button that says Back |
 | DOC-1 | README: setup, tests, decisions and next steps |
 
 ## Release process
