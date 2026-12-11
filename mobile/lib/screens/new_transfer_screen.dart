@@ -130,6 +130,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     final created = _created;
     return Scaffold(
       body: SafeArea(
+        top: created != null,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 350),
           child: created != null
@@ -146,14 +147,67 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
     return Column(
       key: const ValueKey('form'),
       children: [
+        _topBar(side),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.fromLTRB(side, 12, side, 24),
+            padding: EdgeInsets.fromLTRB(side, 16, side, 24),
             children: _formFields(quote),
           ),
         ),
         _sendBar(quote, side),
       ],
+    );
+  }
+
+  /// A light bar across the top with a dark Back button, so the way back
+  /// stands out clearly against the dark page.
+  Widget _topBar(double side) {
+    return Container(
+      key: const ValueKey('top-bar'),
+      color: WiremitColors.cream,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(side, 10, side, 10),
+          child: Row(
+            children: [
+              Pressable(
+                child: Tooltip(
+                  message: 'Back',
+                  child: Material(
+                    color: WiremitColors.ink,
+                    shape: const StadiumBorder(),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: _close,
+                      child: const Padding(
+                        padding: EdgeInsets.fromLTRB(12, 10, 18, 10),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                            SizedBox(width: 6),
+                            Text('Back', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Flexible(
+                child: Text(
+                  'New transfer',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -197,38 +251,6 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
 
   List<Widget> _formFields(FeeQuote? quote) {
     return [
-        Row(
-          children: [
-            // A white "Back" button with its name on it, easy to spot and to tap.
-            Pressable(
-              child: Tooltip(
-                message: 'Back',
-                child: Material(
-                  color: WiremitColors.button,
-                  shape: const StadiumBorder(),
-                  child: InkWell(
-                    customBorder: const StadiumBorder(),
-                    onTap: _close,
-                    child: const Padding(
-                      padding: EdgeInsets.fromLTRB(12, 10, 16, 10),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.arrow_back_rounded, color: WiremitColors.ink, size: 20),
-                          SizedBox(width: 6),
-                          Text('Back', style: TextStyle(color: WiremitColors.ink, fontWeight: FontWeight.w800)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Text('NEW TRANSFER', style: eyebrowStyle),
-          ],
-        ),
-        const SizedBox(height: 18),
         const Text(
           'Send money',
           style: TextStyle(color: WiremitColors.text, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),

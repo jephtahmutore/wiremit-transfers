@@ -33,6 +33,8 @@ Future<void> openSendAndQuote(WidgetTester tester) async {
 }
 
 void main() {
+  _backBar();
+
   testWidgets('small phone (360 x 740): one column, nothing overflows', (tester) async {
     await startOn(tester, 360, 740);
     final card = tester.getRect(find.byType(WalletCard));
@@ -86,4 +88,30 @@ void main() {
     expect(send.width, lessThanOrEqualTo(560));
     expect(send.bottom, lessThanOrEqualTo(768));
   });
+}
+
+// UX-12: Back sits at the top of the send screen, on a light bar, as a dark
+// button, so it stands out against the dark page on every screen size.
+void _backBar() {
+  for (final size in const [Size(360, 740), Size(1366, 768)]) {
+    testWidgets('send screen (${size.width.toInt()} wide): Back is a dark button on a light top bar', (tester) async {
+      await startOn(tester, size.width, size.height);
+      await tester.tap(find.byTooltip('New transfer').first);
+      await tester.pumpAndSettle();
+
+      final back = find.byTooltip('Back');
+      expect(back, findsOneWidget);
+      expect(tester.getRect(back).top, lessThan(40));
+
+      final button = tester.widget<Material>(find.descendant(of: back, matching: find.byType(Material)).first);
+      expect(button.color, const Color(0xFF022731));
+      final bar = tester.widget<Container>(find.byKey(const ValueKey('top-bar')));
+      expect(find.descendant(of: find.byKey(const ValueKey('top-bar')), matching: back), findsOneWidget);
+      expect(bar.color, const Color(0xFFFAF8F5));
+
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(find.text('Transfers'), findsOneWidget);
+    });
+  }
 }
