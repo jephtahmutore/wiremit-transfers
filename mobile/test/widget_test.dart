@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('USD 7.50'), findsOneWidget);
-    expect(find.text('USD 257.50'), findsOneWidget);
+    expect(find.text('USD 257.50'), findsWidgets); // the fee card and the pinned send bar
   });
 
   testWidgets("send money shows the server's message for a bad amount", (tester) async {
@@ -116,7 +116,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
-    expect(find.text('USD 257.50'), findsOneWidget);
+    expect(find.text('USD 257.50'), findsWidgets); // the fee card and the pinned send bar
     expect(find.text('Send USD 257.50'), findsOneWidget);
   });
 

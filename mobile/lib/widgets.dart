@@ -98,12 +98,16 @@ class _PillButtonState extends State<PillButton> {
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        widget.label,
-                        style: TextStyle(
-                          color: foreground,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: foreground,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       if (widget.busy) ...[
@@ -315,6 +319,8 @@ class WalletCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     customer.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: WiremitColors.ink, fontSize: 22, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
@@ -324,8 +330,17 @@ class WalletCard extends StatelessWidget {
                         '•••• ${customer.id.toString().padLeft(4, '0')}',
                         style: const TextStyle(color: Color(0xE6022731), fontSize: 14, letterSpacing: 2, fontFeatures: tabular),
                       ),
-                      const Spacer(),
-                      const Text('3% fee · min USD 2.00', style: TextStyle(color: Color(0xB3022731), fontSize: 11)),
+                      const SizedBox(width: 12),
+                      // Shrinks with "..." on small screens instead of spilling off the card.
+                      const Expanded(
+                        child: Text(
+                          '3% fee · min USD 2.00',
+                          textAlign: TextAlign.right,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: WiremitColors.cream, fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -376,6 +391,9 @@ class RoundAction extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: const TextStyle(color: WiremitColors.text, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],

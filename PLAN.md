@@ -27,6 +27,7 @@ and the test that proves it.
 | UX-6 | The app looks like a premium wallet: stacked account cards you tap or swipe, round quick actions, a spending card with a status breakdown, and a floating pill bar |
 | UX-7 | Dark Wiremit theme: deep ink background, green gradient account card, cream text, bright status colours, amounts with big numbers and small cents, friendlier dates and transfer numbers |
 | UX-8 | Every button tested and polished: bundled Plus Jakarta Sans font, lighter text on dark, light snackbars, quick amounts in one aligned row, full recipient names |
+| UX-9 | Responsive layout and a Send button that is always in view: one centred column on phones and tablets, two columns on laptops, Send pinned to the bottom |
 | DOC-1 | README: setup, tests, decisions and next steps |
 
 ## Release process

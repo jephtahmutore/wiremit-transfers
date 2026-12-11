@@ -26,6 +26,16 @@ class WiremitColors {
   static const cancelled = Color(0xFFB8C7CA);
 }
 
+/// From this window width up, the home screen shows two columns.
+const double wideLayoutWidth = 900;
+
+/// Content is never wider than this on a single-column screen.
+const double maxContentWidth = 560;
+
+/// Side padding that keeps a single column centred and at most
+/// [maxContentWidth] wide, with at least 20 px either side on phones.
+double sidePadding(double width) => width > maxContentWidth + 40 ? (width - maxContentWidth) / 2 : 20;
+
 /// Soft shadow under raised cards.
 const List<BoxShadow> wiremitShadow = [
   BoxShadow(color: Color(0x66000000), blurRadius: 30, offset: Offset(0, 14)),

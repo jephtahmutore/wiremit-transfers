@@ -165,6 +165,11 @@ Dates read "10 Dec, 21:05" and every transfer shows its number (#0003). Pill but
 slides; lists arrive one card after another. Colours live in [`mobile/lib/theme.dart`](mobile/lib/theme.dart), the
 moving parts in [`mobile/lib/widgets.dart`](mobile/lib/widgets.dart).
 
+**Responsive:** on phones the app is one column. On tablets and wide windows the column stays phone width and
+centred, and from 900 px wide the home screen splits into two columns: the account on the left, transfers on the
+right. On the send screen the Send button is pinned to the bottom, so it is always in view. `mobile/test/responsive_test.dart`
+checks a 360 px phone, a 430 px phone, an 820 px tablet and a 1366 px laptop window.
+
 Run it (with the API running):
 
 ```bash

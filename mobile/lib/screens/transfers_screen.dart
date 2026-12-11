@@ -156,28 +156,10 @@ class _TransfersScreenState extends State<TransfersScreen> {
       body: Stack(
         children: [
           SafeArea(
-            child: RefreshIndicator(
-              color: WiremitColors.green,
-              backgroundColor: WiremitColors.surfaceHigh,
-              onRefresh: () => _loadTransfers(showSpinner: false),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-                children: [
-                  _header(),
-                  const SizedBox(height: 16),
-                  _cardStack(),
-                  const SizedBox(height: 22),
-                  _actions(),
-                  const SizedBox(height: 22),
-                  if (_all.isNotEmpty) FadeSlideIn(child: _SpendingCard(transfers: _all)),
-                  if (_all.isNotEmpty) const SizedBox(height: 22),
-                  const Text('RECENT TRANSFERS', style: eyebrowStyle),
-                  const SizedBox(height: 10),
-                  _filters(),
-                  const SizedBox(height: 14),
-                  ..._listBody(),
-                ],
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) => constraints.maxWidth >= wideLayoutWidth
+                  ? _wideLayout(constraints.maxWidth)
+                  : _phoneLayout(constraints.maxWidth),
             ),
           ),
           Positioned(
@@ -188,6 +170,77 @@ class _TransfersScreenState extends State<TransfersScreen> {
               child: _BottomBar(
                 onSend: _openNewTransfer,
                 onRefresh: () => _loadTransfers(showSpinner: false),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The account: header, card stack, quick actions and this month's spending.
+  List<Widget> _overview() => [
+        _header(),
+        const SizedBox(height: 16),
+        _cardStack(),
+        const SizedBox(height: 22),
+        _actions(),
+        if (_all.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          FadeSlideIn(child: _SpendingCard(transfers: _all)),
+        ],
+      ];
+
+  /// The transfers: filter switch and the list.
+  List<Widget> _activity() => [
+        const Text('RECENT TRANSFERS', style: eyebrowStyle),
+        const SizedBox(height: 10),
+        _filters(),
+        const SizedBox(height: 14),
+        ..._listBody(),
+      ];
+
+  Widget _refreshable(Widget child) => RefreshIndicator(
+        color: WiremitColors.green,
+        backgroundColor: WiremitColors.surfaceHigh,
+        onRefresh: () => _loadTransfers(showSpinner: false),
+        child: child,
+      );
+
+  /// Phones: one column. On a wider window the column stays phone width and
+  /// sits in the middle, instead of stretching across the screen.
+  Widget _phoneLayout(double width) {
+    return _refreshable(
+      ListView(
+        padding: EdgeInsets.fromLTRB(sidePadding(width), 12, sidePadding(width), 120),
+        children: [..._overview(), const SizedBox(height: 22), ..._activity()],
+      ),
+    );
+  }
+
+  /// Tablets and laptops: the account on the left, transfers on the right,
+  /// each scrolling on its own.
+  Widget _wideLayout(double width) {
+    final side = width > 1240 ? (width - 1200) / 2 : 20.0;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: side),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 5,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 120),
+              children: _overview(),
+            ),
+          ),
+          const SizedBox(width: 28),
+          Expanded(
+            flex: 6,
+            child: _refreshable(
+              ListView(
+                padding: const EdgeInsets.fromLTRB(0, 70, 0, 120),
+                children: _activity(),
               ),
             ),
           ),
@@ -306,13 +359,17 @@ class _TransfersScreenState extends State<TransfersScreen> {
   }
 
   Widget _actions() {
+    // Four equal slots, so the buttons line up and fit on any width.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        RoundAction(icon: Icons.send_rounded, label: 'Send money', filled: true, onTap: _openNewTransfer),
-        RoundAction(icon: Icons.swap_horiz_rounded, label: 'Switch', onTap: () => _switchCustomer()),
-        RoundAction(icon: Icons.hourglass_bottom_rounded, label: 'Pending', onTap: () => _selectStatus('PENDING')),
-        RoundAction(icon: Icons.refresh_rounded, label: 'Refresh', onTap: () => _loadTransfers(showSpinner: false)),
+        Expanded(child: RoundAction(icon: Icons.send_rounded, label: 'Send money', filled: true, onTap: _openNewTransfer)),
+        Expanded(child: RoundAction(icon: Icons.swap_horiz_rounded, label: 'Switch', onTap: () => _switchCustomer())),
+        Expanded(
+          child: RoundAction(icon: Icons.hourglass_bottom_rounded, label: 'Pending', onTap: () => _selectStatus('PENDING')),
+        ),
+        Expanded(
+          child: RoundAction(icon: Icons.refresh_rounded, label: 'Refresh', onTap: () => _loadTransfers(showSpinner: false)),
+        ),
       ],
     );
   }

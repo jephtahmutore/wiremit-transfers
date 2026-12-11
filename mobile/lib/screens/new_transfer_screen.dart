@@ -142,10 +142,61 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
 
   Widget _form() {
     final quote = _quote;
-    return ListView(
+    final side = sidePadding(MediaQuery.sizeOf(context).width);
+    return Column(
       key: const ValueKey('form'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(side, 12, side, 24),
+            children: _formFields(quote),
+          ),
+        ),
+        _sendBar(quote, side),
+      ],
+    );
+  }
+
+  /// The Send button, pinned to the bottom of the screen so it is always in
+  /// view, whatever the screen size and however far the form is scrolled.
+  Widget _sendBar(FeeQuote? quote, double side) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(side, 12, side, 16),
+      decoration: const BoxDecoration(
+        color: WiremitColors.bg,
+        border: Border(top: BorderSide(color: WiremitColors.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            // The total beside the button, when there is room for both.
+            if (quote != null && MediaQuery.sizeOf(context).width >= 400) ...[
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('YOU PAY', style: eyebrowStyle),
+                  MoneyText(quote.total, size: 20, color: WiremitColors.mint),
+                ],
+              ),
+              const SizedBox(width: 16),
+            ],
+            Expanded(
+              child: PillButton(
+                label: quote == null ? 'Send' : 'Send USD ${money(quote.total)}',
+                busy: _sending,
+                onPressed: _recipient != null && quote != null ? _send : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _formFields(FeeQuote? quote) {
+    return [
         Row(
           children: [
             Pressable(
@@ -226,17 +277,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
             padding: const EdgeInsets.only(top: 12),
             child: Text(_error!, style: const TextStyle(color: WiremitColors.failed)),
           ),
-        const SizedBox(height: 22),
-        SizedBox(
-          width: double.infinity,
-          child: PillButton(
-            label: quote == null ? 'Send' : 'Send USD ${money(quote.total)}',
-            busy: _sending,
-            onPressed: _recipient != null && quote != null ? _send : null,
-          ),
-        ),
-      ],
-    );
+    ];
   }
 
   Widget _recipientPicker() {
@@ -367,7 +408,9 @@ class FeeBreakdown extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('You pay', style: TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w600, fontSize: 15)),
+                const Expanded(
+                  child: Text('You pay', style: TextStyle(color: WiremitColors.text, fontWeight: FontWeight.w600, fontSize: 15)),
+                ),
                 MoneyText(quote.total, size: 28, color: WiremitColors.mint),
               ],
             ),
@@ -397,41 +440,54 @@ class _Success extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 650),
-            curve: Curves.elasticOut,
-            builder: (context, t, child) => Transform.scale(scale: t, child: child),
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: const BoxDecoration(color: WiremitColors.green, shape: BoxShape.circle),
-              child: const Icon(Icons.check_rounded, color: WiremitColors.ink, size: 56),
-            ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxContentWidth),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 650),
+                curve: Curves.elasticOut,
+                builder: (context, t, child) => Transform.scale(scale: t, child: child),
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: const BoxDecoration(
+                    color: WiremitColors.green,
+                    shape: BoxShape.circle,
+                    boxShadow: greenGlow,
+                  ),
+                  child: const Icon(Icons.check_rounded, color: WiremitColors.ink, size: 56),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text('TRANSFER CREATED', style: eyebrowStyle),
+              const SizedBox(height: 8),
+              const Text(
+                'Money on its way',
+                style: TextStyle(color: WiremitColors.text, fontSize: 26, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Transfer #${transfer.id.toString().padLeft(4, '0')}: '
+                'USD ${money(transfer.total)} to ${transfer.recipientName}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: WiremitColors.muted, fontFeatures: tabular),
+              ),
+              const SizedBox(height: 12),
+              StatusPill(status: transfer.status),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                child: PillButton(label: 'Back to transfers', onPressed: onDone),
+              ),
+            ],
           ),
-          const SizedBox(height: 24),
-          const Text('TRANSFER CREATED', style: eyebrowStyle),
-          const SizedBox(height: 8),
-          const Text(
-            'Money on its way',
-            style: TextStyle(color: WiremitColors.text, fontSize: 26, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Transfer ${transfer.id}: USD ${money(transfer.total)} to ${transfer.recipientName}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: WiremitColors.muted),
-          ),
-          const SizedBox(height: 12),
-          StatusPill(status: transfer.status),
-          const SizedBox(height: 28),
-          SizedBox(width: double.infinity, child: PillButton(label: 'Back to transfers', onPressed: onDone)),
-        ],
+        ),
       ),
     );
   }
